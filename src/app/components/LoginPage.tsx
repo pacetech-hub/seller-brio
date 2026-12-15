@@ -16,9 +16,9 @@ const profiles = [
 
 export function LoginPage({ onLogin }: LoginPageProps) {
   const [showPassword, setShowPassword] = useState(false);
-  const [email, setEmail] = useState("admin@beirario.com.br");
-  const [password, setPassword] = useState("••••••••");
-  const [selectedProfile, setSelectedProfile] = useState<Profile>("admin");
+  const [email, setEmail] = useState("representante@beirario.test");
+  const [password, setPassword] = useState("demonstracao-beirario");
+  const [selectedProfile, setSelectedProfile] = useState<Profile>("rep");
   const [loading, setLoading] = useState(false);
 
   const handleLogin = (e: React.FormEvent) => {
@@ -42,7 +42,7 @@ export function LoginPage({ onLogin }: LoginPageProps) {
         />
         <div className="relative z-10">
           <div className="flex items-center gap-3">
-            <img src={brandLogo} alt="Beira Rio" className="h-8 w-auto object-contain" />
+            <img src={brandLogo} alt="Beira Rio" className="h-14 w-auto object-contain" />
           </div>
         </div>
 
