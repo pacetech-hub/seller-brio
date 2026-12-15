@@ -7,6 +7,7 @@ import {
 import { products, Product, formatCurrency, Client } from "../data/mockData";
 import { ImageSearchDialog } from "./ImageSearchDialog";
 import { defaultFilters } from "./LojistaFiltersSidebar";
+import { matchAttrs as matchAttrsFn } from "../data/filterAttributes";
 import { signatureOf, similarity, type Signature } from "../lib/imageSearch";
 
 import type { CartContext, CartCreator } from "./CartsListPage";
@@ -34,6 +35,7 @@ interface CatalogFiltersShape {
   colors: string[];
   priceRange: [number, number];
   priceTable: string;
+  attrs: Record<string, string[]>;
 }
 
 
@@ -553,7 +555,8 @@ export function CatalogPage({ scopeLines, onNavigate, externalFilters, onExterna
     const matchColors = effColors.length === 0 || p.colors.some(c => effColors.includes(c));
     const matchPrice = !effPriceRange || (p.price >= effPriceRange[0] && p.price <= effPriceRange[1]);
     const matchImage = !imageQuery || p.id in imageQuery.scores;
-    return matchSearch && matchLine && matchCat && matchCol && matchColors && matchPrice && matchImage;
+    const matchAttrs = !usingExternal || matchAttrsFn(p, externalFilters!.attrs ?? {});
+    return matchAttrs && matchSearch && matchLine && matchCat && matchCol && matchColors && matchPrice && matchImage;
   });
 
   const sorted = [...filtered].sort((a, b) => {
@@ -580,6 +583,7 @@ export function CatalogPage({ scopeLines, onNavigate, externalFilters, onExterna
     externalFilters!.line !== 'Todos' ||
     externalFilters!.category !== 'Todos' ||
     externalFilters!.colors.length > 0 ||
+    Object.values(externalFilters!.attrs ?? {}).some(a => a.length > 0) ||
     externalFilters!.priceRange[0] !== defaultFilters.priceRange[0] ||
     externalFilters!.priceRange[1] !== defaultFilters.priceRange[1]
   );
