@@ -5,8 +5,7 @@ import {
   X, Package2, Eye, Zap, Check, Plus, Store, UserCheck,
 } from "lucide-react";
 import { products, Product, formatCurrency, Client } from "../data/mockData";
-import bannerMarshmallow from "../../assets/banner-marshmallow.webp";
-import bannerClassicos from "../../assets/banner-classicos.webp";
+import bannerBeiraRio from "../../assets/beira-rio/banner-beira-rio.webp";
 import { BannerCarousel } from "./BannerCarousel";
 
 import type { CartContext, CartCreator } from "./CartsListPage";
@@ -49,8 +48,8 @@ interface CatalogPageProps {
   onCreateCart?: (name: string) => CartContext | null;
 }
 
-const lines = ['Todos', 'Premium', 'Urban', 'Sport'];
-const categories = ['Todos', 'Social', 'Casual', 'Esportivo', 'Sandália', 'Bota'];
+const lines = ['Todos', 'Beira Rio', 'Vizzano', 'Moleca', 'Molekinha', 'Molekinho', 'BR Sport', 'Activitta'];
+const categories = ['Todos', 'Sapato', 'Sandália', 'Sapatilha', 'Tamanco'];
 const collections = ['Todas', 'Inverno 2026', 'Primavera/Verão 2026'];
 
 function StarRating({ rating }: { rating: number }) {
@@ -541,8 +540,7 @@ export function CatalogPage({ onNavigate, externalFilters, onExternalFiltersChan
       {/* Promo Banner */}
       <BannerCarousel
         banners={[
-          { src: bannerMarshmallow, alt: "Marsh Mallow — a partir de R$ 89,90" },
-          { src: bannerClassicos, alt: "Clássicos com frete grátis" },
+          { src: bannerBeiraRio, alt: "Beira Rio" },
         ]}
       />
 

@@ -1,6 +1,21 @@
 import { useState } from "react";
 import { ArrowRight, Eye, EyeOff } from "lucide-react";
 import brandLogo from "../../assets/brand-logo.png";
+import activitta from "../../assets/beira-rio/marcas/activitta.png";
+import beiraRio from "../../assets/beira-rio/marcas/beira-rio.png";
+import brSport from "../../assets/beira-rio/marcas/br-sport.png";
+import moleca from "../../assets/beira-rio/marcas/moleca.png";
+import molekinha from "../../assets/beira-rio/marcas/molekinha.png";
+import molekinho from "../../assets/beira-rio/marcas/molekinho.png";
+
+const brands = [
+  { name: "Activitta", src: activitta },
+  { name: "Beira Rio", src: beiraRio },
+  { name: "BR Sport", src: brSport },
+  { name: "Moleca", src: moleca },
+  { name: "Molekinha", src: molekinha },
+  { name: "Molekinho", src: molekinho },
+];
 
 type Profile = "admin" | "rep" | "lojista";
 
@@ -94,31 +109,10 @@ export function LoginPage({ onLogin }: LoginPageProps) {
           </div>
         </div>
 
-        <div className="relative z-10">
-          <div className="flex items-center gap-4">
-            <div className="flex -space-x-2">
-              {["MA", "FL", "CM", "AS"].map((initials, i) => (
-                <div
-                  key={i}
-                  className="w-8 h-8 rounded-full border-2 border-background flex items-center justify-center"
-                  style={{
-                    background: `oklch(${0.55 + i * 0.05} 0.18 ${262 + i * 30})`,
-                    fontSize: "0.65rem",
-                    fontWeight: 600,
-                    color: "white",
-                  }}
-                >
-                  {initials}
-                </div>
-              ))}
-            </div>
-            <p className="text-muted-foreground" style={{ fontSize: "0.8rem" }}>
-              <span className="text-foreground" style={{ fontWeight: 600 }}>
-                247 lojistas
-              </span>{" "}
-              ativos esta temporada
-            </p>
-          </div>
+        <div className="relative z-10 flex flex-wrap items-center gap-x-6 gap-y-4">
+          {brands.map((b) => (
+            <img key={b.name} src={b.src} alt={b.name} className="h-7 w-auto object-contain" />
+          ))}
         </div>
       </div>
 
