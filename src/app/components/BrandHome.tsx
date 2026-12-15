@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { LayoutGrid, LogOut, Menu, ShoppingBasket, X } from "lucide-react";
+import { LayoutGrid, LogOut, Menu, ShoppingBag, ShoppingBasket, X } from "lucide-react";
 import brandLogo from "../../assets/brand-logo.png";
 import { ALL_BRANDS, allowedBrands, getBrand, type ProfileId } from "../data/brands";
 import { formatCurrency, products, type Product } from "../data/mockData";
@@ -49,8 +49,7 @@ export function BrandHome({ profile, brandId, cartCount, onSelectBrand, onEnter,
     brandProducts.forEach((p) => seen.has(p.category) || seen.set(p.category, p));
     if (brand.styles) {
       return brand.styles.flatMap((s) => {
-        const sample = seen.get(s.category);
-        return sample ? [{ label: s.label, category: s.category, sample }] : [];
+        return [{ label: s.label, category: s.category, sample: seen.get(s.category) }];
       });
     }
     return [...seen.entries()].map(([category, sample]) => ({ label: category, category, sample }));
@@ -149,7 +148,11 @@ export function BrandHome({ profile, brandId, cartCount, onSelectBrand, onEnter,
         {categories.map(({ label, category, sample }) => (
           <button key={category} onClick={() => onEnter("catalog", { category })} className="shrink-0 snap-start w-24 flex flex-col items-center gap-2 group">
             <span className="w-24 h-24 rounded-full bg-white overflow-hidden flex items-center justify-center border-[3px] border-primary group-hover:scale-105 transition-transform">
-              <img src={sample.image} alt={label} className="w-full h-full object-contain p-2" />
+              {sample ? (
+                <img src={sample.image} alt={label} className="w-full h-full object-contain p-2" />
+              ) : (
+                <ShoppingBag className="w-8 h-8 text-primary" />
+              )}
             </span>
             <span className="text-muted-foreground uppercase text-center" style={{ fontSize: "0.72rem", letterSpacing: "0.06em" }}>
               {label}
