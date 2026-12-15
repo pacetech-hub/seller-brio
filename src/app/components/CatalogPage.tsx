@@ -6,6 +6,9 @@ import {
 } from "lucide-react";
 import { products, Product, formatCurrency, Client } from "../data/mockData";
 import bannerMoleca from "../../assets/beira-rio/banner-moleca.webp";
+import bannerMolecaAna from "../../assets/beira-rio/banner-moleca-ana-castela.webp";
+import bannerVizzanoBolsa from "../../assets/beira-rio/banner-vizzano-bolsa.webp";
+import bannerVizzanoSandalia from "../../assets/beira-rio/banner-vizzano-sandalia.webp";
 import { BannerCarousel } from "./BannerCarousel";
 
 import type { CartContext, CartCreator } from "./CartsListPage";
@@ -540,7 +543,10 @@ export function CatalogPage({ onNavigate, externalFilters, onExternalFiltersChan
       {/* Promo Banner */}
       <BannerCarousel
         banners={[
-          { src: bannerMoleca, alt: "Moleca & Ana Castela", position: "50% 8%" },
+          { src: bannerMoleca, alt: "Moleca & Ana Castela", position: "50% 5%" },
+          { src: bannerMolecaAna, alt: "Moleca — Ana Castela", position: "50% 20%" },
+          { src: bannerVizzanoBolsa, alt: "Vizzano", position: "50% 15%" },
+          { src: bannerVizzanoSandalia, alt: "Vizzano — sandália dourada", position: "50% 55%" },
         ]}
       />
 

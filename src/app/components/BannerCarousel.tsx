@@ -29,7 +29,7 @@ export function BannerCarousel({ banners, interval = 5000 }: BannerCarouselProps
 
   return (
     <div
-      className="relative rounded-2xl overflow-hidden border border-border shadow-sm group aspect-[3/1]"
+      className="relative rounded-2xl overflow-hidden border border-border shadow-sm group aspect-[12/5]"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       aria-roledescription="carrossel"
