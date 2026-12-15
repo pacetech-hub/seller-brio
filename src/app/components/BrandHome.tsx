@@ -71,13 +71,14 @@ export function BrandHome({ profile, brandId, cartCount, onSelectBrand, onEnter,
       {/* Hero + cabeçalho com as marcas */}
       <div className="relative">
         {hero ? (
-          <button onClick={() => onEnter("catalog")} className="block w-full" aria-label={`Entrar no catálogo ${brand.name}`}>
-            <img
-              src={hero.src}
-              alt={hero.alt}
-              className="w-full aspect-[16/9] md:aspect-[16/6] object-cover"
-              style={{ objectPosition: hero.heroPosition ?? hero.position ?? "center" }}
-            />
+          <button
+            onClick={() => onEnter("catalog")}
+            className="relative block w-full overflow-hidden bg-black/20 pt-14 h-[calc(3.5rem+min(62vw,440px))]"
+            aria-label={`Entrar no catálogo ${brand.name}`}
+          >
+            {/* fundo desfocado da própria imagem, para preencher as laterais sem cortar nada */}
+            <img src={hero.src} alt="" aria-hidden className="absolute inset-0 w-full h-full object-cover blur-2xl scale-125 opacity-80" />
+            <img src={hero.src} alt={hero.alt} className="relative w-full h-full object-contain" />
           </button>
         ) : (
           <button
