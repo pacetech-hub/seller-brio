@@ -12,7 +12,7 @@ import brandLogo from "../../assets/brand-logo.png";
 export type View =
   | 'dashboard' | 'catalog' | 'order-grade' | 'cart' | 'carts' | 'history'
   | 'marketing' | 'sellout' | 'admin' | 'clients' | 'profile' | 'stock'
-  | 'industry-stock' | 'permissions';
+  | 'industry-stock' | 'permissions' | 'client-analysis';
 
 type Profile = 'admin' | 'rep' | 'lojista';
 
@@ -231,6 +231,9 @@ interface TopBarProps {
 export function TopBar({ title, subtitle, profile, currentView, notifications = 4, actions, onNavigate, onLogout, cartCount = 0, selectedClient, brandLabel, onChangeBrand }: TopBarProps) {
   const [profileOpen, setProfileOpen] = useState(false);
   const [dropdownPos, setDropdownPos] = useState({ top: 0, right: 0 });
+  const [clientMenuOpen, setClientMenuOpen] = useState(false);
+  const [clientMenuPos, setClientMenuPos] = useState({ top: 0, right: 0 });
+  const clientRef = useRef<HTMLButtonElement>(null);
   const avatarRef = useRef<HTMLButtonElement>(null);
   const profileInfo = profileLabels[profile];
   const ProfileIcon = profileInfo.icon;
@@ -367,14 +370,49 @@ export function TopBar({ title, subtitle, profile, currentView, notifications = 
 
         {/* Client chip — before avatar */}
         {selectedClient && (
-          <button
-            onClick={() => onNavigate('history')}
-            className="flex items-center gap-2 px-3 py-1.5 bg-muted/40 border border-border/60 rounded-lg flex-shrink-0 hover:bg-secondary/60 hover:border-primary/30 transition-colors"
-            title="Ver histórico de pedidos deste cliente"
-          >
-            <Store className="w-3.5 h-3.5 text-muted-foreground" />
-            <span className="text-muted-foreground hover:text-foreground" style={{ fontSize: '0.82rem', fontWeight: 500 }}>{selectedClient.name}</span>
-          </button>
+          <>
+            <button
+              ref={clientRef}
+              onClick={() => {
+                if (clientRef.current) {
+                  const rect = clientRef.current.getBoundingClientRect();
+                  setClientMenuPos({ top: rect.bottom + 8, right: window.innerWidth - rect.right });
+                }
+                setClientMenuOpen(o => !o);
+              }}
+              className="flex items-center gap-2 px-3 py-1.5 bg-muted/40 border border-border/60 rounded-lg flex-shrink-0 hover:bg-secondary/60 hover:border-primary/30 transition-colors"
+              title="Pedidos e análise deste cliente"
+            >
+              <Store className="w-3.5 h-3.5 text-muted-foreground" />
+              <span className="text-muted-foreground hover:text-foreground" style={{ fontSize: '0.82rem', fontWeight: 500 }}>{selectedClient.name}</span>
+              <ChevronDown className="w-3.5 h-3.5 text-muted-foreground" />
+            </button>
+            {clientMenuOpen && createPortal(
+              <>
+                <div className="fixed inset-0 z-[9998]" onClick={() => setClientMenuOpen(false)} />
+                <div className="fixed w-48 bg-card border border-border rounded-xl shadow-lg z-[9999] py-1.5 overflow-hidden" style={{ top: clientMenuPos.top, right: clientMenuPos.right }}>
+                  {([
+                    { label: 'Ver Pedidos', icon: Clock, view: 'history' as View },
+                    { label: 'Analisar Dados', icon: BarChart3, view: 'client-analysis' as View },
+                  ]).map(item => {
+                    const Icon = item.icon;
+                    return (
+                      <button
+                        key={item.label}
+                        onClick={() => { setClientMenuOpen(false); onNavigate(item.view); }}
+                        className="w-full text-left px-3 py-2 hover:bg-secondary/60 transition-colors flex items-center gap-2.5 text-foreground"
+                        style={{ fontSize: '0.82rem' }}
+                      >
+                        <Icon className="w-3.5 h-3.5 flex-shrink-0" />
+                        {item.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </>,
+              document.body
+            )}
+          </>
         )}
 
         {/* Avatar + dropdown */}
