@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Sparkles, Send, MessageSquareText, ChevronRight } from "lucide-react";
+import { Sparkles, Send, MessageSquareText } from "lucide-react";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "./ui/dialog";
 import {
   ResponsiveContainer, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend,
@@ -128,12 +128,24 @@ export function ClientAnalysisPage({ onNavigate, selectedClient, profile = "rep"
   return (
     <div className="p-4 md:p-6 space-y-4 max-w-[1400px] mx-auto">
       {/* Cabeçalho do cliente */}
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <h2 className="text-foreground" style={{ fontSize: "1.25rem", fontWeight: 700 }}>{selectedClient.name}</h2>
-        <span className="px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600" style={{ fontSize: "0.68rem", fontWeight: 600 }}>Em dia</span>
-        <span className="text-muted-foreground" style={{ fontSize: "0.75rem" }}>
+      <div>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+          <h2 className="text-foreground" style={{ fontSize: "1.25rem", fontWeight: 700 }}>{selectedClient.name}</h2>
+          <span className="px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600" style={{ fontSize: "0.68rem", fontWeight: 600 }}>Em dia</span>
+          <button
+            onClick={() => setNotasOpen(true)}
+            className="inline-flex items-center gap-2 rounded-lg border border-primary/30 bg-primary/5 hover:bg-primary/10 text-primary transition-colors px-3 py-1.5"
+            style={{ fontSize: "0.78rem", fontWeight: 600 }}
+            title={notas.length ? `${notas.length} registros · último de ${notas[0].autor} (${notas[0].area}) em ${fmtQuando(notas[0].quando)}` : "Nenhum registro ainda"}
+          >
+            <MessageSquareText className="w-4 h-4" />
+            Observações e Considerações sobre o cliente
+            <span className="px-1.5 rounded-full bg-primary text-primary-foreground" style={{ fontSize: "0.65rem" }}>{notas.length}</span>
+          </button>
+        </div>
+        <p className="text-muted-foreground mt-1" style={{ fontSize: "0.75rem" }}>
           {selectedClient.city}/{selectedClient.state} · CNPJ {selectedClient.cnpj} · dados simulados
-        </span>
+        </p>
       </div>
 
       {/* Sugestão da IA */}
@@ -292,23 +304,6 @@ export function ClientAnalysisPage({ onNavigate, selectedClient, profile = "rep"
           </p>
         </Card>
 
-        <Card title="Observações e considerações" hint="Registros de qualquer área da empresa e do representante sobre este cliente." span={12}>
-          <button
-            onClick={() => setNotasOpen(true)}
-            className="w-full flex items-center justify-between gap-3 rounded-lg border border-border bg-secondary/30 hover:bg-secondary/60 transition-colors px-4 py-3 text-left"
-          >
-            <span className="flex items-center gap-3">
-              <MessageSquareText className="w-5 h-5 text-primary" />
-              <span>
-                <span className="block text-foreground" style={{ fontSize: "0.88rem", fontWeight: 600 }}>Observações e Considerações sobre o cliente</span>
-                <span className="block text-muted-foreground" style={{ fontSize: "0.72rem" }}>
-                  {notas.length ? `${notas.length} registros · último de ${notas[0].autor} (${notas[0].area}) em ${fmtQuando(notas[0].quando)}` : "Nenhum registro ainda"}
-                </span>
-              </span>
-            </span>
-            <ChevronRight className="w-4 h-4 text-muted-foreground shrink-0" />
-          </button>
-        </Card>
       </div>
       <Dialog open={notasOpen} onOpenChange={setNotasOpen}>
         <DialogContent className="max-w-xl gap-0 p-0 overflow-hidden max-h-[85vh] flex flex-col" aria-describedby="notas-desc">
