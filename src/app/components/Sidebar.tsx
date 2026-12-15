@@ -340,9 +340,7 @@ export function TopBar({ title, subtitle, profile, currentView, notifications = 
             title="Voltar ao início da marca"
             style={{ fontSize: '0.78rem', fontWeight: 600 }}
           >
-            <Tag className="w-3.5 h-3.5" />
             <span className="max-w-[110px] truncate">{brandLabel}</span>
-            <ChevronDown className="w-3 h-3" />
           </button>
         )}
 
