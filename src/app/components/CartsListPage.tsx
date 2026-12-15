@@ -264,11 +264,6 @@ export function CartsListPage({ onOpenCart, onCreateCart, onNavigateClients, sel
               key={c.id}
               className="bg-card border border-border rounded-xl p-4 hover:border-primary/50 hover:bg-secondary/30 transition-all group relative flex flex-col"
             >
-              {isOther && (
-                <span className="absolute top-3 right-3 flex items-center gap-1 px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-600 dark:text-amber-400" style={{ fontSize: '0.65rem', fontWeight: 600 }}>
-                  <ArrowLeftRight className="w-2.5 h-2.5" /> troca cliente
-                </span>
-              )}
               <button
                 onClick={() => onOpenCart({ id: c.id, clientId: c.clientId, clientName: c.clientName, cartName: c.cartName, createdBy: c.createdBy })}
                 className="text-left flex-1"
@@ -277,7 +272,14 @@ export function CartsListPage({ onOpenCart, onCreateCart, onNavigateClients, sel
                   <div className="w-10 h-10 rounded-lg bg-primary/15 flex items-center justify-center">
                     <ShoppingCart className="w-4 h-4 text-primary" />
                   </div>
-                  <span className="text-foreground mono" style={{ fontSize: '0.95rem', fontWeight: 700 }}>{formatCurrency(c.total)}</span>
+                  <div className="flex flex-col items-end gap-1.5">
+                    <span className="text-foreground mono" style={{ fontSize: '0.95rem', fontWeight: 700 }}>{formatCurrency(c.total)}</span>
+                    {isOther && (
+                      <span className="flex items-center gap-1 px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-600 dark:text-amber-400" style={{ fontSize: '0.65rem', fontWeight: 600 }}>
+                        <ArrowLeftRight className="w-2.5 h-2.5" /> troca cliente
+                      </span>
+                    )}
+                  </div>
                 </div>
                 <p className="text-foreground group-hover:text-primary transition-colors truncate" style={{ fontWeight: 600, fontSize: '0.92rem' }}>{c.cartName}</p>
                 <div className="flex items-center gap-1.5 mt-1 text-muted-foreground">
