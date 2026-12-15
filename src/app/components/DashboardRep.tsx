@@ -327,14 +327,34 @@ export function DashboardRep({ onNavigate, selectedClient }: DashboardRepProps) 
 
       {/* SELL-OUT */}
       <div className="text-muted-foreground uppercase tracking-wider" style={{ fontSize: '0.7rem', fontWeight: 600 }}>Sell-out e inteligência · só clientes participantes</div>
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <Card title="Clientes com sell-out" hint="Enviam o dado" span={3}>
+      <div className="grid grid-cols-2 gap-4">
+        <Card title="Clientes com sell-out" hint="Enviam o dado" span={0}>
           <div className="text-foreground" style={{ fontSize: '1.8rem', fontWeight: 700 }}>18 <span className="text-muted-foreground" style={{ fontSize: '0.85rem', fontWeight: 500 }}>/ 64</span></div>
           <div className="text-amber-600 mt-1" style={{ fontSize: '0.72rem', fontWeight: 600 }}>46 não participam</div>
           <div className="w-full h-2 bg-secondary rounded-full mt-3"><div className="h-full bg-primary rounded-full" style={{ width: '28%' }} /></div>
         </Card>
 
-        <Card title="Sell-in × Sell-out" hint="Vendido (pedido) vs vendido na ponta (R$ mil)" span={4}>
+        <Card title="Alerta de ruptura como oportunidade" hint="Cobertura em dias < lead time · reposição prioritária" span={0}>
+          <div className="space-y-2">
+            {[
+              { c: 'Calçadão Paulista', p: 'Tênis Runner X 38 preto', d: 'cobertura 3 dias · lead 7' },
+              { c: 'Shoestore Norte', p: 'Sandália Verão 35/36', d: 'cobertura 2 dias · lead 5' },
+              { c: 'Fashion Feet SP', p: 'Oxford Clássico 41', d: 'ruptura há 3 dias' },
+            ].map(x => (
+              <div key={x.p} className="flex items-start gap-2 rounded-lg border border-border/60 p-2.5">
+                <span className="w-2 h-2 rounded-full bg-amber-500 mt-1.5" />
+                <div className="flex-1">
+                  <div className="text-foreground" style={{ fontSize: '0.8rem', fontWeight: 500 }}>{x.p}</div>
+                  <div className="text-muted-foreground" style={{ fontSize: '0.72rem' }}>{x.c} · {x.d}</div>
+                </div>
+                <button onClick={() => onNavigate('catalog')} className="text-primary" style={{ fontSize: '0.72rem', fontWeight: 600 }}>Repor →</button>
+              </div>
+            ))}
+          </div>
+        </Card>
+      </div>
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <Card title="Sell-in × Sell-out" hint="Vendido (pedido) vs vendido na ponta (R$ mil)" span={12}>
           <ResponsiveContainer width="100%" height={180}>
             <BarChart data={[
               { m: 'Abr', sellIn: 55, sellOut: 48 },
@@ -352,25 +372,6 @@ export function DashboardRep({ onNavigate, selectedClient }: DashboardRepProps) 
           </ResponsiveContainer>
           <div className="rounded-lg bg-amber-500/10 p-2 mt-2 text-amber-700" style={{ fontSize: '0.72rem' }}>
             <b>Alerta:</b> sell-out de jun 36% abaixo do sell-in — produto parado no cliente.
-          </div>
-        </Card>
-
-        <Card title="Alerta de ruptura como oportunidade" hint="Cobertura em dias < lead time · reposição prioritária" span={5}>
-          <div className="space-y-2">
-            {[
-              { c: 'Calçadão Paulista', p: 'Tênis Runner X 38 preto', d: 'cobertura 3 dias · lead 7' },
-              { c: 'Shoestore Norte', p: 'Sandália Verão 35/36', d: 'cobertura 2 dias · lead 5' },
-              { c: 'Fashion Feet SP', p: 'Oxford Clássico 41', d: 'ruptura há 3 dias' },
-            ].map(x => (
-              <div key={x.p} className="flex items-start gap-2 rounded-lg border border-border/60 p-2.5">
-                <span className="w-2 h-2 rounded-full bg-amber-500 mt-1.5" />
-                <div className="flex-1">
-                  <div className="text-foreground" style={{ fontSize: '0.8rem', fontWeight: 500 }}>{x.p}</div>
-                  <div className="text-muted-foreground" style={{ fontSize: '0.72rem' }}>{x.c} · {x.d}</div>
-                </div>
-                <button onClick={() => onNavigate('catalog')} className="text-primary" style={{ fontSize: '0.72rem', fontWeight: 600 }}>Repor →</button>
-              </div>
-            ))}
           </div>
         </Card>
       </div>
