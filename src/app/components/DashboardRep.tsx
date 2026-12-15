@@ -1,10 +1,10 @@
-import { useState } from "react";
-import { ChevronRight } from "lucide-react";
+import { useEffect, useState } from "react";
+import { ChevronRight, User, Users } from "lucide-react";
 import {
   ResponsiveContainer, LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip,
   BarChart, Bar, ReferenceLine, Cell,
 } from "recharts";
-import { Client } from "../data/mockData";
+import { Client, clients as allClients, orders as allOrders } from "../data/mockData";
 
 type View = 'dashboard' | 'catalog' | 'order-grade' | 'cart' | 'history' | 'marketing' | 'sellout' | 'admin' | 'clients' | 'stock';
 
@@ -157,21 +157,113 @@ const cidRank = [
 
 export function DashboardRep({ onNavigate, selectedClient }: DashboardRepProps) {
   const [gran, setGran] = useState<'semana' | 'mes' | 'ano'>('semana');
-  const d = metaData[gran];
+  // Com um cliente selecionado, os indicadores vêm filtrados para ele; o rep pode alternar para a carteira toda.
+  const [scope, setScope] = useState<'cliente' | 'carteira'>('cliente');
+  useEffect(() => { setScope('cliente'); }, [selectedClient?.id]);
+  const cm = !!selectedClient && scope === 'cliente';
+
+  const totalWallet = allClients.reduce((a, c) => a + c.totalPurchased, 0);
+  const k = cm ? selectedClient!.totalPurchased / totalWallet : 1;
+  const hv = (key: string) => { let h = 0; for (const ch of (selectedClient?.id ?? '') + key) h = (h * 31 + ch.charCodeAt(0)) % 1000; return h / 1000; };
+  const sc = (n: number, step = 100) => cm ? Math.max(step, Math.round((n * k) / step) * step) : n;
+  const cOrders = cm ? allOrders.filter(o => o.clientId === selectedClient!.id) : [];
+
+  const base = metaData[gran];
+  const scaleMeta = (v: any, withCounts: boolean) => {
+    if (!cm) return v;
+    const meta = sc(v.meta);
+    const vend = Math.round(meta * (0.86 + hv(v.title) * 0.26) / 100) * 100;
+    const ped = Math.max(1, Math.round(vend / 5000));
+    return { ...v, meta, vend, counts: withCounts && v.counts ? [`${ped} ${ped > 1 ? 'pedidos' : 'pedido'}`, `${Math.round(vend / 85)} pares`] : undefined };
+  };
+  const d = cm
+    ? { ...base, sub: scaleMeta(base.sub, true), main: scaleMeta(base.main, false), bars: base.bars.map((b: any, i: number) => ({ ...b, p: Math.round(b.p * (0.8 + hv('b' + i) * 0.4)) })) }
+    : base;
+
+  const statusSegs = (() => {
+    if (cOrders.length) {
+      const n = (st: string) => cOrders.filter(o => o.status === st).length;
+      return [
+        { n: 'Aprovado', q: n('aprovado'), color: '#111' },
+        { n: 'Faturado', q: n('faturado'), color: '#3b82f6' },
+        { n: 'Entregue', q: n('entregue'), color: '#8b5cf6' },
+        { n: 'Em análise', q: n('em análise'), color: '#f59e0b', action: true },
+        { n: 'Cancelado', q: n('cancelado'), color: '#f59e0b' },
+      ].filter(x => x.q > 0);
+    }
+    const base = [
+      { n: 'Aprovado', q: 22, color: '#111' },
+      { n: 'Faturado', q: 12, color: '#3b82f6' },
+      { n: 'Em transporte', q: 5, color: '#8b5cf6' },
+      { n: 'Aguardando aprovação', q: 6, color: '#f59e0b', action: true },
+      { n: 'Cancelado', q: 2, color: '#f59e0b' },
+    ];
+    return cm ? base.map(x => ({ ...x, q: Math.round(x.q * k * 2) })).filter(x => x.q > 0) : base;
+  })();
+  const stTotal = statusSegs.reduce((a, b) => a + b.q, 0);
+  const stPares = cOrders.length ? cOrders.reduce((a, o) => a + o.items, 0) : cm ? Math.round(1284 * k) : 1284;
+  const stValor = cOrders.length ? cOrders.reduce((a, o) => a + o.total, 0) : cm ? sc(86500) : 86500;
+  const stAcao = statusSegs.filter(x => x.action).reduce((a, b) => a + b.q, 0);
+  const ticketAtual = cm ? (cOrders.length ? Math.round(stValor / cOrders.length) : Math.round(1840 * (0.8 + hv('t') * 0.5))) : 1840;
+  const ticketAno = cm ? Math.round(ticketAtual * (0.9 + hv('ta') * 0.1)) : 1720;
+
+  const topProdutos = [
+    { n: 'Tênis Runner X', v: 340 }, { n: 'Sandália Verão', v: 260 },
+    { n: 'Sapatilha Flex', v: 180 }, { n: 'Bota Couro', v: 140 }, { n: 'Oxford Clássico', v: 120 },
+  ].map(r => cm ? { ...r, v: Math.max(3, Math.round(r.v * k * (0.6 + hv(r.n) * 0.8))) } : r)
+   .sort((a, b) => b.v - a.v);
+  const hist = histRep.map(h => cm ? { ...h, v: Math.round(h.v * k * 10) / 10 } : h);
+  const vendidosCli = cm ? Math.max(4, Math.round(86 * Math.min(1, k * 6))) : 86;
+  const semVenda = 128 - vendidosCli;
+  const sellData = [
+    { m: 'Abr', sellIn: 55, sellOut: 48 }, { m: 'Mai', sellIn: 62, sellOut: 50 },
+    { m: 'Jun', sellIn: 70, sellOut: 45 }, { m: 'Jul', sellIn: 68, sellOut: 52 },
+  ].map(r => cm ? { ...r, sellIn: Math.round(r.sellIn * k * 10) / 10, sellOut: Math.round(r.sellOut * k * 10) / 10 } : r);
+
+  const rupturas = [
+    { c: 'Calçadão Paulista', p: 'Tênis Runner X 38 preto', d: 'cobertura 3 dias · lead 7' },
+    { c: 'Shoestore Norte', p: 'Sandália Verão 35/36', d: 'cobertura 2 dias · lead 5' },
+    { c: 'Fashion Feet SP', p: 'Oxford Clássico 41', d: 'ruptura há 3 dias' },
+  ].filter(x => !cm || selectedClient!.name.startsWith(x.c));
+  const ofertas = [
+    { c: 'Calçadão Paulista', p: 'Bota Chelsea Couro', m: 'top produto da região' },
+    { c: 'Shoestore Norte', p: 'Derby Casual Urban', m: 'último pedido há 35 dias' },
+    { c: 'Fashion Feet SP', p: 'Oxford Clássico', m: 'alta demanda na região' },
+  ].map(x => cm ? { ...x, c: selectedClient!.name } : x);
 
   return (
     <div className="p-6 space-y-6 max-w-[1400px] mx-auto w-full">
       <div className="flex items-start justify-between flex-wrap gap-3">
         <div>
           <h2 className="text-foreground" style={{ fontSize: '1.3rem', fontWeight: 700, letterSpacing: '-0.02em' }}>Meus indicadores</h2>
-          <p className="text-muted-foreground mt-1" style={{ fontSize: '0.82rem' }}>Representante · Marcos Andrade{selectedClient ? ` · cliente ativo: ${selectedClient.name}` : ''}</p>
+          <p className="text-muted-foreground mt-1" style={{ fontSize: '0.82rem' }}>Representante · Marcos Andrade</p>
         </div>
         <div className="flex flex-wrap gap-2">
-          {['Período: Semana atual', 'Região: Todas', 'Coleção: Verão 26'].map(c => (
+          {['Período: Semana atual', cm ? `Região: ${selectedClient!.city}/${selectedClient!.state}` : 'Região: Todas', 'Coleção: Verão 26'].map(c => (
             <span key={c} className="px-2.5 py-1 rounded-full bg-secondary text-foreground" style={{ fontSize: '0.72rem', fontWeight: 500 }}>{c}</span>
           ))}
         </div>
       </div>
+
+      {selectedClient && (
+        <div className={`flex items-center justify-between gap-3 flex-wrap rounded-xl border px-4 py-3 ${cm ? 'border-primary/40 bg-primary/10' : 'border-border bg-card'}`}>
+          <div className="flex items-center gap-2 min-w-0">
+            {cm ? <User className="w-4 h-4 text-primary flex-shrink-0" /> : <Users className="w-4 h-4 text-muted-foreground flex-shrink-0" />}
+            <p className="text-foreground" style={{ fontSize: '0.82rem' }}>
+              {cm
+                ? <>Exibindo apenas os dados de <b>{selectedClient.name}</b>. Indicadores da carteira inteira ficam ocultos.</>
+                : <>Exibindo a <b>carteira toda</b>. Cliente selecionado: {selectedClient.name}.</>}
+            </p>
+          </div>
+          <div className="inline-flex rounded-lg bg-secondary p-1 flex-shrink-0">
+            {([['cliente', 'Só este cliente'], ['carteira', 'Carteira toda']] as const).map(([key, label]) => (
+              <button key={key} onClick={() => setScope(key)} className={`px-3 py-1 rounded-md ${scope === key ? 'bg-primary text-primary-foreground' : 'text-muted-foreground'}`} style={{ fontSize: '0.72rem', fontWeight: 600 }}>
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* META E VENDA */}
       <div className="text-muted-foreground uppercase tracking-wider" style={{ fontSize: '0.7rem', fontWeight: 600 }}>Meta e venda</div>
@@ -213,30 +305,25 @@ export function DashboardRep({ onNavigate, selectedClient }: DashboardRepProps) 
       {/* PEDIDOS E TICKET */}
       <div className="text-muted-foreground uppercase tracking-wider" style={{ fontSize: '0.7rem', fontWeight: 600 }}>Pedidos e ticket</div>
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <Card title="Pedidos por status" hint="Distribuição de 47 pedidos · barra 100% empilhada" span={8}>
-          <StatusStack segs={[
-            { n: 'Aprovado', q: 22, color: '#111' },
-            { n: 'Faturado', q: 12, color: '#3b82f6' },
-            { n: 'Em transporte', q: 5, color: '#8b5cf6' },
-            { n: 'Aguardando aprovação', q: 6, color: '#f59e0b', action: true },
-            { n: 'Cancelado', q: 2, color: '#f59e0b' },
-          ]} />
+        <Card title="Pedidos por status" hint={`Distribuição de ${stTotal} pedidos · barra 100% empilhada`} span={8}>
+          <StatusStack segs={statusSegs} />
           <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mt-4">
-            <Tile lab="Total de pedidos" val="47" />
-            <Tile lab="Pares" val="1.284" />
-            <Tile lab="Valor" val={brl(86500)} />
-            <Tile lab="Aguardando sua ação" val="6" tone="amber" />
+            <Tile lab="Total de pedidos" val={String(stTotal)} />
+            <Tile lab="Pares" val={fmt(stPares)} />
+            <Tile lab="Valor" val={brl(stValor)} />
+            <Tile lab="Aguardando sua ação" val={String(stAcao)} tone="amber" />
           </div>
         </Card>
 
         <Card title="Ticket médio" hint="Valor médio por pedido" span={4}>
           <div className="grid grid-cols-2 gap-3">
-            <Tile lab="Atual (semana)" val={brl(1840)} sub="▲ 7% vs semana anterior" tone="pos" />
-            <Tile lab="Acumulado (ano)" val={brl(1720)} sub="— referência" />
+            <Tile lab="Atual (semana)" val={brl(ticketAtual)} sub="▲ 7% vs semana anterior" tone="pos" />
+            <Tile lab="Acumulado (ano)" val={brl(ticketAno)} sub={cm ? 'Carteira: R$ 1.720' : '— referência'} />
           </div>
         </Card>
       </div>
 
+      {!cm && (<>
       {/* CARTEIRA */}
       <div className="text-muted-foreground uppercase tracking-wider" style={{ fontSize: '0.7rem', fontWeight: 600 }}>Carteira de clientes</div>
       <Card title="Composição da carteira + cobertura" hint="64 clientes · barra 100% empilhada">
@@ -273,20 +360,18 @@ export function DashboardRep({ onNavigate, selectedClient }: DashboardRepProps) 
           </table>
         </div>
       </Card>
+      </>)}
 
       {/* PRODUTOS */}
       <div className="text-muted-foreground uppercase tracking-wider" style={{ fontSize: '0.7rem', fontWeight: 600 }}>Produtos</div>
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <Card title="Produtos mais vendidos" hint="Ranking por pares" span={5}>
-          <Rank rows={[
-            { n: 'Tênis Runner X', v: 340 }, { n: 'Sandália Verão', v: 260 },
-            { n: 'Sapatilha Flex', v: 180 }, { n: 'Bota Couro', v: 140 }, { n: 'Oxford Clássico', v: 120 },
-          ]} />
+      <div className="grid grid-cols-2 gap-4">
+        <Card title="Produtos mais vendidos" hint="Ranking por pares" span={0}>
+          <Rank rows={topProdutos} />
         </Card>
 
-        <Card title="Venda histórica" hint="Últimos 6 meses (R$ mil)" span={4}>
+        <Card title="Venda histórica" hint="Últimos 6 meses (R$ mil)" span={0}>
           <ResponsiveContainer width="100%" height={180}>
-            <LineChart data={histRep}>
+            <LineChart data={hist}>
               <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" vertical={false} />
               <XAxis dataKey="m" tick={{ fontSize: 11 }} axisLine={false} tickLine={false} />
               <YAxis tick={{ fontSize: 11 }} axisLine={false} tickLine={false} tickFormatter={v => `${v}k`} />
@@ -297,20 +382,23 @@ export function DashboardRep({ onNavigate, selectedClient }: DashboardRepProps) 
           <div className="text-emerald-600 mt-2" style={{ fontSize: '0.75rem', fontWeight: 600 }}>▲ 9% jul vs jun · ▲ 26% vs fev</div>
         </Card>
 
-        <Card title="Ativos × vendidos" hint="Catálogo do rep · período" span={3}>
+      </div>
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <Card title="Ativos × vendidos" hint={cm ? 'Catálogo ativo · comprado pelo cliente no período' : 'Catálogo do rep · período'} span={12}>
           <div className="grid grid-cols-3 gap-2 mb-3">
             <Tile lab="Ativos" val="128" />
-            <Tile lab="Vendidos" val="86" />
-            <Tile lab="Sem venda" val="42" tone="amber" />
+            <Tile lab="Vendidos" val={String(vendidosCli)} />
+            <Tile lab="Sem venda" val={String(semVenda)} tone="amber" />
           </div>
           <div className="flex w-full h-5 rounded-md overflow-hidden">
-            <div className="bg-primary flex items-center justify-center text-white" style={{ flex: 86, fontSize: '0.7rem' }}>86</div>
-            <div className="bg-amber-500 flex items-center justify-center text-white" style={{ flex: 42, fontSize: '0.7rem' }}>42</div>
+            <div className="bg-primary flex items-center justify-center text-white" style={{ flex: vendidosCli, fontSize: '0.7rem' }}>{vendidosCli}</div>
+            <div className="bg-amber-500 flex items-center justify-center text-white" style={{ flex: semVenda, fontSize: '0.7rem' }}>{semVenda}</div>
           </div>
-          <p className="text-muted-foreground mt-2" style={{ fontSize: '0.7rem' }}>67% do catálogo ativo teve venda · 42 sem giro</p>
+          <p className="text-muted-foreground mt-2" style={{ fontSize: '0.7rem' }}>{Math.round(vendidosCli / 128 * 100)}% do catálogo ativo teve venda · {semVenda} sem giro</p>
         </Card>
       </div>
 
+      {!cm && (<>
       {/* VENDA POR REGIÃO */}
       <div className="text-muted-foreground uppercase tracking-wider" style={{ fontSize: '0.7rem', fontWeight: 600 }}>Venda por região — território</div>
       <div className="grid grid-cols-2 gap-4">
@@ -324,23 +412,23 @@ export function DashboardRep({ onNavigate, selectedClient }: DashboardRepProps) 
           <Rank rows={cidRank} />
         </Card>
       </div>
+      </>)}
 
       {/* SELL-OUT */}
       <div className="text-muted-foreground uppercase tracking-wider" style={{ fontSize: '0.7rem', fontWeight: 600 }}>Sell-out e inteligência · só clientes participantes</div>
-      <div className="grid grid-cols-2 gap-4">
+      <div className={cm ? 'grid grid-cols-1 gap-4' : 'grid grid-cols-2 gap-4'}>
+        {!cm && (
         <Card title="Clientes com sell-out" hint="Enviam o dado" span={0}>
           <div className="text-foreground" style={{ fontSize: '1.8rem', fontWeight: 700 }}>18 <span className="text-muted-foreground" style={{ fontSize: '0.85rem', fontWeight: 500 }}>/ 64</span></div>
           <div className="text-amber-600 mt-1" style={{ fontSize: '0.72rem', fontWeight: 600 }}>46 não participam</div>
           <div className="w-full h-2 bg-secondary rounded-full mt-3"><div className="h-full bg-primary rounded-full" style={{ width: '28%' }} /></div>
         </Card>
+        )}
 
         <Card title="Alerta de ruptura como oportunidade" hint="Cobertura em dias < lead time · reposição prioritária" span={0}>
           <div className="space-y-2">
-            {[
-              { c: 'Calçadão Paulista', p: 'Tênis Runner X 38 preto', d: 'cobertura 3 dias · lead 7' },
-              { c: 'Shoestore Norte', p: 'Sandália Verão 35/36', d: 'cobertura 2 dias · lead 5' },
-              { c: 'Fashion Feet SP', p: 'Oxford Clássico 41', d: 'ruptura há 3 dias' },
-            ].map(x => (
+            {rupturas.length === 0 && <p className="text-muted-foreground" style={{ fontSize: '0.78rem' }}>Nenhuma ruptura para este cliente.</p>}
+            {rupturas.map(x => (
               <div key={x.p} className="flex items-start gap-2 rounded-lg border border-border/60 p-2.5">
                 <span className="w-2 h-2 rounded-full bg-amber-500 mt-1.5" />
                 <div className="flex-1">
@@ -356,12 +444,7 @@ export function DashboardRep({ onNavigate, selectedClient }: DashboardRepProps) 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         <Card title="Sell-in × Sell-out" hint="Vendido (pedido) vs vendido na ponta (R$ mil)" span={12}>
           <ResponsiveContainer width="100%" height={180}>
-            <BarChart data={[
-              { m: 'Abr', sellIn: 55, sellOut: 48 },
-              { m: 'Mai', sellIn: 62, sellOut: 50 },
-              { m: 'Jun', sellIn: 70, sellOut: 45 },
-              { m: 'Jul', sellIn: 68, sellOut: 52 },
-            ]}>
+            <BarChart data={sellData}>
               <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" vertical={false} />
               <XAxis dataKey="m" tick={{ fontSize: 11 }} axisLine={false} tickLine={false} />
               <YAxis tick={{ fontSize: 11 }} axisLine={false} tickLine={false} tickFormatter={v => `${v}k`} />
@@ -378,7 +461,8 @@ export function DashboardRep({ onNavigate, selectedClient }: DashboardRepProps) 
 
       {/* RECOMENDAÇÕES */}
       <div className="text-muted-foreground uppercase tracking-wider" style={{ fontSize: '0.7rem', fontWeight: 600 }}>Recomendações</div>
-      <div className="grid grid-cols-2 gap-4">
+      <div className={cm ? 'grid grid-cols-1 gap-4' : 'grid grid-cols-2 gap-4'}>
+        {!cm && (
         <Card title="Clientes para atender" hint="Prioridade por recência, não atendidos e aguardando visita" span={0}>
           <div className="space-y-2">
             {[
@@ -397,14 +481,11 @@ export function DashboardRep({ onNavigate, selectedClient }: DashboardRepProps) 
             ))}
           </div>
         </Card>
+        )}
 
         <Card title="Produtos a oferecer" hint="Por cliente · histórico + região + ruptura + top produto" span={0}>
           <div className="space-y-2">
-            {[
-              { c: 'Calçadão Paulista', p: 'Bota Chelsea Couro', m: 'top produto da região' },
-              { c: 'Shoestore Norte', p: 'Derby Casual Urban', m: 'último pedido há 35 dias' },
-              { c: 'Fashion Feet SP', p: 'Oxford Clássico', m: 'alta demanda na região' },
-            ].map(x => (
+            {ofertas.map(x => (
               <div key={x.p} className="flex items-start gap-2 rounded-lg border border-border/60 p-2.5">
                 <span className="w-2 h-2 rounded-full bg-primary mt-1.5" />
                 <div className="flex-1">
