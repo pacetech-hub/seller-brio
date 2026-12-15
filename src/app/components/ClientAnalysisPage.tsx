@@ -259,7 +259,6 @@ export function ClientAnalysisPage({ onNavigate, selectedClient, profile = "rep"
                   <th className="text-left py-2" style={{ fontWeight: 600 }}>Mês</th>
                   <th className="text-right py-2" style={{ fontWeight: 600 }}>Faturado</th>
                   <th className="text-right py-2" style={{ fontWeight: 600 }}>Liquidado</th>
-                  <th className="text-right py-2" style={{ fontWeight: 600 }}>Mercado</th>
                 </tr>
               </thead>
               <tbody>
@@ -268,7 +267,6 @@ export function ClientAnalysisPage({ onNavigate, selectedClient, profile = "rep"
                     <td className="py-2 text-foreground">{r.mes}</td>
                     <td className="py-2 text-right text-foreground">{r.faturado.toLocaleString("pt-BR")}</td>
                     <td className="py-2 text-right text-foreground">{r.liquidado.toLocaleString("pt-BR")}</td>
-                    <td className="py-2 text-right text-muted-foreground">{r.mercado.toLocaleString("pt-BR")}</td>
                   </tr>
                 ))}
               </tbody>
