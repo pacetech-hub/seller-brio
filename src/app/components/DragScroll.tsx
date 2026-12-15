@@ -96,7 +96,7 @@ export function DragScroll({ children, className = "", ...rest }: { children: Re
     <div
       ref={ref}
       onDragStart={(e) => e.preventDefault()}
-      className={`overflow-x-auto select-none cursor-grab [scrollbar-width:none] [&::-webkit-scrollbar]:hidden snap-x snap-proximity ${className}`}
+      className={`overflow-x-auto select-none cursor-grab [scrollbar-width:none] [&::-webkit-scrollbar]:hidden snap-x snap-proximity scroll-pl-5 md:scroll-pl-8 ${className}`}
       {...rest}
     >
       {children}

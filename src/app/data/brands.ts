@@ -46,6 +46,17 @@ export const brands: Brand[] = [
   {
     id: "beira-rio", name: "Beira Rio", line: "Beira Rio", logo: beiraRioLogo,
     tagline: "Conforto e estilo para todos os momentos",
+    styles: [
+      { label: "Sandálias", category: "Sandália" },
+      { label: "Sapatos", category: "Sapato" },
+      { label: "Sapatilhas", category: "Sapatilha" },
+      { label: "Tênis", category: "Tênis" },
+      { label: "Tamancos", category: "Tamanco" },
+      { label: "Botas", category: "Botas" },
+      { label: "Mocassim", category: "Mocassim" },
+      { label: "Sapato Casual", category: "Sapato Casual" },
+      { label: "Clogs", category: "Clog" },
+    ],
     primary: "#f28c1c", primaryForeground: "#ffffff",
     banners: [{ src: bannerBeiraRio, alt: "Beira Rio", position: "50% 30%", heroPosition: "50% 25%" }],
   },
