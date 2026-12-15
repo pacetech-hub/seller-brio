@@ -5,9 +5,7 @@ import {
   X, Package2, Zap, Check, Plus, Store, UserCheck, ScanSearch, Loader2,
 } from "lucide-react";
 import { products, Product, formatCurrency, Client } from "../data/mockData";
-import { BannerCarousel } from "./BannerCarousel";
 import { ImageSearchDialog } from "./ImageSearchDialog";
-import { brands as allBrands, type Brand } from "../data/brands";
 import { signatureOf, similarity, type Signature } from "../lib/imageSearch";
 
 import type { CartContext, CartCreator } from "./CartsListPage";
@@ -39,8 +37,6 @@ interface CatalogFiltersShape {
 
 
 interface CatalogPageProps {
-  /** Marca escolhida (tema e banners). Sem marca = visão "Todas". */
-  brand?: Brand;
   /** Marcas (product.line) visíveis para o usuário. */
   scopeLines?: string[];
   onNavigate: (view: View) => void;
@@ -437,7 +433,7 @@ function ProductDetailModal({ product, onClose, onAddGrade, onToggleFav, isFavor
   );
 }
 
-export function CatalogPage({ brand, scopeLines, onNavigate, externalFilters, onExternalFiltersChange, clientCarts, activeCartId, onPickCart, onCreateCart }: CatalogPageProps) {
+export function CatalogPage({ scopeLines, onNavigate, externalFilters, onExternalFiltersChange, clientCarts, activeCartId, onPickCart, onCreateCart }: CatalogPageProps) {
   const usingExternal = !!externalFilters;
   const [internalSearch, setInternalSearch] = useState('');
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
@@ -577,34 +573,11 @@ export function CatalogPage({ brand, scopeLines, onNavigate, externalFilters, on
     });
   };
 
-  const banners = (brand ? [brand] : allBrands.filter(b => !scopeLines || scopeLines.includes(b.line))).flatMap(b => b.banners);
-
   const hasActiveFilters = selectedLine !== 'Todos' || selectedCategory !== 'Todos' || selectedCollection !== 'Todas';
 
   return (
     <div className="p-6 space-y-5 max-w-[1400px] mx-auto w-full">
-      {/* Promo Banner */}
-      {banners.length > 0 ? (
-        <BannerCarousel banners={banners} />
-      ) : brand ? (
-        <div
-          className="rounded-2xl overflow-hidden flex items-center justify-between gap-6 px-8 py-10"
-          style={{ background: `linear-gradient(120deg, ${brand.primary}, color-mix(in oklch, ${brand.primary} 65%, black))` }}
-        >
-          <div className="text-white min-w-0">
-            <p className="opacity-80" style={{ fontSize: '0.72rem', letterSpacing: '0.12em', textTransform: 'uppercase', fontWeight: 500 }}>Catálogo</p>
-            <p style={{ fontSize: '1.6rem', fontWeight: 700, letterSpacing: '-0.02em' }}>{brand.name}</p>
-            <p className="opacity-90" style={{ fontSize: '0.9rem' }}>{brand.tagline}</p>
-          </div>
-          <div className="bg-white rounded-xl px-6 py-3 h-16 flex items-center justify-center shrink-0">
-            {brand.logo ? (
-              <img src={brand.logo} alt={brand.name} className="max-h-10 w-auto object-contain" />
-            ) : (
-              <span className="text-neutral-900 tracking-[0.25em]" style={{ fontWeight: 700 }}>{brand.name.toUpperCase()}</span>
-            )}
-          </div>
-        </div>
-      ) : null}
+
 
       {/* Header + Controls */}
       <div className="flex items-center gap-3 flex-wrap">

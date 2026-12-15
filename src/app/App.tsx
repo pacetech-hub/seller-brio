@@ -173,7 +173,6 @@ export default function App() {
           <CatalogPage
             onNavigate={navigate}
             selectedClient={selectedClient}
-            brand={brand}
             scopeLines={scopeLines}
             externalFilters={useFilters ? catalogFilters : undefined}
             onExternalFiltersChange={useFilters ? setCatalogFilters : undefined}

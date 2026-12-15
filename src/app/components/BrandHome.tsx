@@ -49,7 +49,7 @@ export function BrandHome({ profile, brandId, cartCount, onSelectBrand, onEnter,
     return [...seen.entries()];
   }, [brandProducts]);
   const bestSellers = useMemo(
-    () => [...brandProducts].sort((a, b) => b.soldUnits - a.soldUnits).slice(0, 4),
+    () => [...brandProducts].sort((a, b) => b.soldUnits - a.soldUnits).slice(0, 8),
     [brandProducts],
   );
   const launches = useMemo(
@@ -64,15 +64,19 @@ export function BrandHome({ profile, brandId, cartCount, onSelectBrand, onEnter,
       {/* Hero + cabeçalho com as marcas */}
       <div className="relative">
         {hero ? (
-          <img
-            src={hero.src}
-            alt={hero.alt}
-            className="w-full aspect-[3/2] md:aspect-[16/7] object-cover"
-            style={{ objectPosition: hero.position ?? "center" }}
-          />
+          <button onClick={() => onEnter("catalog")} className="block w-full" aria-label={`Entrar no catálogo ${brand.name}`}>
+            <img
+              src={hero.src}
+              alt={hero.alt}
+              className="w-full aspect-[3/2] md:aspect-[16/7] object-cover"
+              style={{ objectPosition: hero.position ?? "center" }}
+            />
+          </button>
         ) : (
-          <div
-            className="w-full aspect-[3/2] md:aspect-[16/7] flex items-end md:items-center justify-between gap-6 px-6 md:px-14 pb-8 md:pb-0 pt-24"
+          <button
+            onClick={() => onEnter("catalog")}
+            aria-label={`Entrar no catálogo ${brand.name}`}
+            className="w-full text-left aspect-[3/2] md:aspect-[16/7] flex items-end md:items-center justify-between gap-6 px-6 md:px-14 pb-8 md:pb-0 pt-24"
             style={{ background: `linear-gradient(135deg, ${brand.primary}, color-mix(in oklch, ${brand.primary} 60%, black))` }}
           >
             <div className="text-white min-w-0">
@@ -85,7 +89,7 @@ export function BrandHome({ profile, brandId, cartCount, onSelectBrand, onEnter,
             {brandProducts[0] && (
               <img src={brandProducts[0].image} alt="" className="hidden sm:block h-full max-h-64 w-auto object-contain drop-shadow-2xl" />
             )}
-          </div>
+          </button>
         )}
 
         <div
@@ -134,9 +138,9 @@ export function BrandHome({ profile, brandId, cartCount, onSelectBrand, onEnter,
       </div>
 
       {/* Categorias */}
-      <div className="flex gap-5 md:gap-8 overflow-x-auto px-5 md:px-8 pt-6 pb-2 [scrollbar-width:none] md:justify-center">
+      <div className="flex gap-5 md:gap-8 overflow-x-auto px-5 md:px-8 pt-6 pb-3 [scrollbar-width:thin] snap-x snap-proximity">
         {categories.map(([category, sample]) => (
-          <button key={category} onClick={() => onEnter("catalog", { category })} className="shrink-0 w-24 flex flex-col items-center gap-2 group">
+          <button key={category} onClick={() => onEnter("catalog", { category })} className="shrink-0 snap-start w-24 flex flex-col items-center gap-2 group">
             <span className="w-24 h-24 rounded-full bg-white overflow-hidden flex items-center justify-center border-[3px] border-primary group-hover:scale-105 transition-transform">
               <img src={sample.image} alt={category} className="w-full h-full object-contain p-2" />
             </span>
@@ -149,9 +153,9 @@ export function BrandHome({ profile, brandId, cartCount, onSelectBrand, onEnter,
 
       {/* Lançamentos */}
       <p className={sectionTitle} style={sectionTitleStyle}>Lançamentos</p>
-      <div className="flex gap-3 overflow-x-auto px-5 md:px-8 [scrollbar-width:none]">
+      <div className="flex gap-3 overflow-x-auto px-5 md:px-8 pb-3 [scrollbar-width:thin] snap-x snap-proximity">
         {brand.banners.map((b, i) => (
-          <button key={i} onClick={() => onEnter("catalog")} className="shrink-0 w-[85%] md:w-[46%] aspect-[3/1] overflow-hidden rounded-sm">
+          <button key={i} onClick={() => onEnter("catalog")} className="shrink-0 snap-start w-[85%] md:w-[46%] aspect-[3/1] overflow-hidden rounded-sm">
             <img src={b.src} alt={b.alt} className="w-full h-full object-cover" style={{ objectPosition: b.position ?? "center" }} />
           </button>
         ))}
@@ -159,7 +163,7 @@ export function BrandHome({ profile, brandId, cartCount, onSelectBrand, onEnter,
           <button
             key={p.id}
             onClick={() => onEnter("catalog", { search: p.name })}
-            className="shrink-0 w-[85%] md:w-[46%] aspect-[3/1] overflow-hidden rounded-sm flex items-center justify-between px-6 text-white"
+            className="shrink-0 snap-start w-[85%] md:w-[46%] aspect-[3/1] overflow-hidden rounded-sm flex items-center justify-between px-6 text-white"
             style={{ background: `linear-gradient(110deg, ${brand.primary}, color-mix(in oklch, ${brand.primary} 70%, white))` }}
           >
             <div className="text-left min-w-0">
@@ -174,12 +178,12 @@ export function BrandHome({ profile, brandId, cartCount, onSelectBrand, onEnter,
 
       {/* Mais vendidos */}
       <p className={sectionTitle} style={sectionTitleStyle}>Mais vendidos</p>
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 px-5 md:px-8 pb-12">
+      <div className="flex gap-3 overflow-x-auto px-5 md:px-8 pb-12 [scrollbar-width:thin] snap-x snap-proximity">
         {bestSellers.map((p, i) => (
           <button
             key={p.id}
             onClick={() => onEnter("catalog", { search: p.name })}
-            className="text-left border border-border bg-white overflow-hidden hover:shadow-lg transition-shadow"
+            className="shrink-0 snap-start w-[46%] md:w-[23%] text-left border border-border bg-white overflow-hidden hover:shadow-lg transition-shadow"
           >
             <div className="bg-primary text-primary-foreground px-3 pt-3 pb-1 text-right">
               <p className="line-clamp-3" style={{ fontSize: "0.85rem", lineHeight: 1.3 }}>{p.name}</p>
