@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 
-// Resolução de um iPad (paisagem). Para retrato, troque para 768 x 1024.
-const DEVICE_WIDTH = 1024;
-const DEVICE_HEIGHT = 768;
+// Resolução de um iPad em retrato (768 x 1024): ativa as regras responsivas de tablet (md).
+const DEVICE_WIDTH = 768;
+const DEVICE_HEIGHT = 1024;
 const MARGIN = 32;
 
 /**
