@@ -102,7 +102,7 @@ export function BrandHome({ profile, brandId, cartCount, onSelectBrand, onEnter,
 
         <div
           className="absolute top-0 inset-x-0 z-10 h-14 px-3 md:px-5 flex items-center gap-2"
-          style={{ background: "color-mix(in oklch, var(--primary) 50%, transparent)", backdropFilter: "blur(10px)" }}
+          style={{ background: "color-mix(in oklch, var(--primary) 30%, transparent)", backdropFilter: "blur(10px)" }}
         >
           <button onClick={() => setMenuOpen(true)} className="p-2 rounded-lg text-primary-foreground hover:bg-primary-foreground/15" aria-label="Menu">
             <Menu className="w-5 h-5" />
