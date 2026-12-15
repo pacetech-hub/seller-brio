@@ -22,7 +22,7 @@ import { LojistaFiltersSidebar, defaultFilters, type CatalogFilters } from "./co
 import { StockPage } from "./components/StockPage";
 import { RepStockPage } from "./components/RepStockPage";
 import { AccessPermissionsPage } from "./components/AccessPermissionsPage";
-import { BrandsPage } from "./components/BrandsPage";
+import { BrandHome } from "./components/BrandHome";
 import { ALL_BRANDS, allowedBrands, applyBrandTheme, getBrand } from "./data/brands";
 
 type Profile = 'admin' | 'rep' | 'lojista';
@@ -54,8 +54,10 @@ export default function App() {
     mockCarts.map(({ id, clientId, clientName, cartName, createdBy }) => ({ id, clientId, clientName, cartName, createdBy }))
   );
   const [catalogFilters, setCatalogFilters] = useState<CatalogFilters>(defaultFilters);
-  // Marca escolhida na tela de marcas: id da marca, ALL_BRANDS (visão geral) ou null (ainda não escolheu).
-  const [selectedBrand, setSelectedBrand] = useState<string | null>(null);
+  // Marca selecionada no menu superior da home: id da marca ou ALL_BRANDS (visão geral).
+  const [selectedBrand, setSelectedBrand] = useState<string>(ALL_BRANDS);
+  // Após o login o usuário cai na home da primeira marca; depois entra na estrutura principal.
+  const [brandHome, setBrandHome] = useState(false);
 
   const userBrands = allowedBrands(profile);
   const brand = selectedBrand && selectedBrand !== ALL_BRANDS ? getBrand(selectedBrand) : undefined;
@@ -69,6 +71,14 @@ export default function App() {
   const chooseBrand = (id: string) => {
     setSelectedBrand(id);
     setCatalogFilters(defaultFilters);
+    // "Todas" abre a estrutura principal como ela é hoje, nas cores da Beira Rio.
+    if (id === ALL_BRANDS) setBrandHome(false);
+  };
+
+  const enterFromBrandHome = (view: View, opts?: { category?: string; search?: string }) => {
+    setCatalogFilters({ ...defaultFilters, category: opts?.category ?? 'Todos', search: opts?.search ?? '' });
+    setCurrentView(view);
+    setBrandHome(false);
   };
 
   // Todos os perfis suportam múltiplos carrinhos.
@@ -101,16 +111,17 @@ export default function App() {
     else setCurrentView('dashboard');
     setSelectedClient(null);
     setCatalogFilters(defaultFilters);
-    // Quem vende uma marca só entra direto nela; os demais escolhem na tela de marcas.
-    const list = allowedBrands(selectedProfile);
-    setSelectedBrand(list.length === 1 ? list[0].id : null);
+    // Cai na home da primeira marca liberada para o usuário.
+    setSelectedBrand(allowedBrands(selectedProfile)[0].id);
+    setBrandHome(true);
   };
 
   const handleLogout = () => {
     setAuthenticated(false);
     setCurrentView('dashboard');
     setSelectedClient(null);
-    setSelectedBrand(null);
+    setSelectedBrand(ALL_BRANDS);
+    setBrandHome(false);
   };
 
   const navigate = (view: View) => setCurrentView(view);
@@ -134,11 +145,18 @@ export default function App() {
     );
   }
 
-  if (selectedBrand === null) {
+  if (brandHome) {
     return (
       <>
         <Toaster position="top-center" duration={4000} />
-        <BrandsPage profile={profile} onSelect={chooseBrand} onLogout={handleLogout} />
+        <BrandHome
+          profile={profile}
+          brandId={selectedBrand}
+          cartCount={cartsClient ? clientCarts.length : carts.length}
+          onSelectBrand={chooseBrand}
+          onEnter={enterFromBrandHome}
+          onLogout={handleLogout}
+        />
       </>
     );
   }
@@ -290,7 +308,10 @@ export default function App() {
           cartCount={cartsClient ? clientCarts.length : carts.length}
           selectedClient={['catalog', 'order-grade', 'cart', 'carts'].includes(currentView) ? selectedClient : null}
           brandLabel={brand ? brand.name : 'Todas as marcas'}
-          onChangeBrand={userBrands.length > 1 ? () => setSelectedBrand(null) : undefined}
+          onChangeBrand={() => {
+            if (selectedBrand === ALL_BRANDS) setSelectedBrand(userBrands[0].id);
+            setBrandHome(true);
+          }}
         />
         <main className="flex-1 overflow-y-auto">
           {renderView()}

@@ -45,7 +45,7 @@ export const brands: Brand[] = [
     tagline: "Elegância em cada detalhe",
     primary: "oklch(0.22 0.01 80)", primaryForeground: "oklch(1 0 0)",
     banners: [
-      { src: bannerVizzanoBolsa, alt: "Vizzano", position: "50% 15%" },
+      { src: bannerVizzanoBolsa, alt: "Vizzano", position: "50% 3%" },
       { src: bannerVizzanoSandalia, alt: "Vizzano — sandália dourada", position: "50% 55%" },
     ],
   },

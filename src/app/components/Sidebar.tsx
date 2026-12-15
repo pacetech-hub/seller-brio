@@ -336,7 +336,7 @@ export function TopBar({ title, subtitle, profile, currentView, notifications = 
           <button
             onClick={onChangeBrand}
             className="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-primary/30 bg-primary/10 text-primary hover:bg-primary/15 transition-colors flex-shrink-0"
-            title="Trocar de marca"
+            title="Voltar ao início da marca"
             style={{ fontSize: '0.78rem', fontWeight: 600 }}
           >
             <Tag className="w-3.5 h-3.5" />
