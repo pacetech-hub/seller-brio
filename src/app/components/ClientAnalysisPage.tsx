@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { mockCarts } from "./CartsListPage";
 import { Sparkles, Send, MessageSquareText } from "lucide-react";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "./ui/dialog";
 import {
@@ -39,6 +40,8 @@ const historico = [
   { mes: "out/26", faturado: 84000, liquidado: 99000, mercado: 83000 },
   { mes: "nov/26", faturado: 92000, liquidado: 87000, mercado: 80000 },
 ];
+
+const parcelasSim = [2, 3, 4, 5, 6]; // índices (mar–jul) onde as parcelas do carrinho entram
 
 const vencimentos = [
   { mes: "jan/27", aVencer: 60000, abertos: 0 },
@@ -95,6 +98,10 @@ function Row({ lab, val }: { lab: string; val: string }) {
 }
 
 export function ClientAnalysisPage({ onNavigate, selectedClient, profile = "rep" }: Props) {
+  const clientCarts = selectedClient ? mockCarts.filter(c => c.clientId === selectedClient.id) : [];
+  const cartTotal = clientCarts.reduce((a, c) => a + c.total, 0);
+  const cartPairs = clientCarts.reduce((a, c) => a + c.pairs, 0);
+  const simData = vencimentos.map((v, i) => ({ ...v, carrinho: parcelasSim.includes(i) ? Math.round(cartTotal / parcelasSim.length) : 0 }));
   const [notas, setNotas] = useState<Nota[]>(() => (selectedClient ? getNotas(selectedClient.id) : []));
   useEffect(() => { setNotas(selectedClient ? getNotas(selectedClient.id) : []); }, [selectedClient?.id]);
   const [notasOpen, setNotasOpen] = useState(false);
@@ -282,24 +289,37 @@ export function ClientAnalysisPage({ onNavigate, selectedClient, profile = "rep"
         >
           <div style={{ height: 240 }}>
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={vencimentos} margin={{ left: -10, right: 4, top: 4 }}>
+              <BarChart data={simData} margin={{ left: -10, right: 4, top: 4 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
                 <XAxis dataKey="mes" tick={{ fontSize: 11 }} />
                 <YAxis tick={{ fontSize: 11 }} tickFormatter={(v) => `${v / 1000}k`} />
                 <Tooltip formatter={(v: number) => mil(v)} />
                 <Legend wrapperStyle={{ fontSize: 11 }} />
                 <Bar dataKey="aVencer" name="Duplicatas a vencer" stackId="a" fill="#8b929c" />
-                <Bar dataKey="abertos" name="Pedidos abertos" stackId="a" fill="var(--primary)" radius={[3, 3, 0, 0]} />
+                <Bar dataKey="abertos" name="Pedidos abertos" stackId="a" fill="var(--primary)" radius={clientCarts.length ? 0 : [3, 3, 0, 0]} />
+                {clientCarts.length > 0 && (
+                  <Bar dataKey="carrinho" name="Carrinho (simulado)" stackId="a" fill="#e8b04a" radius={[3, 3, 0, 0]} />
+                )}
               </BarChart>
             </ResponsiveContainer>
           </div>
-          <p className="text-muted-foreground mt-2" style={{ fontSize: "0.75rem" }}>
-            O carrinho está vazio.{" "}
-            <button onClick={() => onNavigate("catalog")} className="text-primary underline underline-offset-2">
-              Adicione produtos no catálogo
-            </button>{" "}
-            para simular o pedido novo.
-          </p>
+          {clientCarts.length === 0 ? (
+            <p className="text-muted-foreground mt-2" style={{ fontSize: "0.75rem" }}>
+              O carrinho está vazio.{" "}
+              <button onClick={() => onNavigate("catalog")} className="text-primary underline underline-offset-2">
+                Adicione produtos no catálogo
+              </button>{" "}
+              para simular o pedido novo.
+            </p>
+          ) : (
+            <p className="text-muted-foreground mt-2" style={{ fontSize: "0.75rem" }}>
+              Simulando o pedido novo com {clientCarts.length} {clientCarts.length === 1 ? "carrinho" : "carrinhos"} ({cartPairs} pares ·{" "}
+              <span className="text-foreground" style={{ fontWeight: 600 }}>{brl(cartTotal)}</span>), em 5 parcelas.{" "}
+              <button onClick={() => onNavigate("carts")} className="text-primary underline underline-offset-2">Ver carrinhos</button>
+              {" · "}
+              <button onClick={() => onNavigate("catalog")} className="text-primary underline underline-offset-2">Adicionar mais produtos</button>
+            </p>
+          )}
         </Card>
 
       </div>
