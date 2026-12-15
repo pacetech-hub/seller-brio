@@ -2,6 +2,16 @@ import { useState } from "react";
 import { Search, X, Grid3X3, List, Sparkles, Check, ChevronRight, ChevronLeft, Share2, Instagram, MessageCircle, Printer, Wand2, RefreshCw, Rocket, Tag, Trophy, Zap } from "lucide-react";
 import { products, formatCurrency } from "../data/mockData";
 import campaignPreviewMock from "@/assets/campaign-preview-mock.webp";
+import campanhaMoleca from "@/assets/beira-rio/campanha-ia-moleca.webp";
+import campanhaVizzano from "@/assets/beira-rio/campanha-ia-vizzano.webp";
+import campanhaBeiraRio from "@/assets/beira-rio/campanha-ia-beira-rio.webp";
+
+/** Arte gerada por marca (simulação da geração por IA). */
+const CAMPANHA_POR_MARCA: Record<string, string> = {
+  'Moleca': campanhaMoleca,
+  'Vizzano': campanhaVizzano,
+  'Beira Rio': campanhaBeiraRio,
+};
 
 const OBJECTIVES = [
   { id: 'lancamento', label: 'Lançamento de coleção', icon: Rocket, description: 'Apresente novidades com destaque' },
@@ -60,6 +70,17 @@ export function MarketingStudio() {
       return next;
     });
   };
+
+  // Marca da campanha: a que predomina entre os produtos escolhidos (empate → a do primeiro escolhido).
+  const campanhaMarca = (() => {
+    const lines = products.filter(p => selectedProducts.has(p.id)).map(p => p.line);
+    const count = new Map<string, number>();
+    lines.forEach(l => count.set(l, (count.get(l) ?? 0) + 1));
+    let best = lines[0], n = 0;
+    count.forEach((c, l) => { if (c > n) { best = l; n = c; } });
+    return best;
+  })();
+  const campanhaImg = CAMPANHA_POR_MARCA[campanhaMarca] ?? campaignPreviewMock;
 
   const handleGenerate = () => {
     setGenerating(true);
@@ -361,7 +382,10 @@ export function MarketingStudio() {
         {step === 5 && (
           <div>
             <div className="flex items-center justify-between mb-4">
-              <h3 className="text-foreground" style={{ fontWeight: 600 }}>Preview da campanha</h3>
+              <div>
+                <h3 className="text-foreground" style={{ fontWeight: 600 }}>Preview da campanha</h3>
+                {campanhaMarca && <p className="text-muted-foreground" style={{ fontSize: '0.72rem' }}>Marca: {campanhaMarca}</p>}
+              </div>
               <button
                 onClick={() => { setGenerated(false); setStep(4); }}
                 className="flex items-center gap-1.5 text-muted-foreground hover:text-foreground transition-colors"
@@ -373,7 +397,7 @@ export function MarketingStudio() {
 
             {/* Generated banner mockup */}
             <div className="rounded-2xl overflow-hidden border border-border mb-5 mx-auto" style={{ maxWidth: 340 }}>
-              <img src={campaignPreviewMock} alt="Preview da campanha" className="w-full h-auto block" />
+              <img src={campanhaImg} alt={`Preview da campanha ${campanhaMarca ?? ''}`} className="w-full h-auto block" />
             </div>
 
             {/* Export options */}
