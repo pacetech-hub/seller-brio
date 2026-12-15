@@ -77,10 +77,10 @@ function Card({ title, hint, span = 12, children }: { title: string; hint?: stri
 function Tile({ lab, val, sub, tone }: { lab: string; val: string; sub?: string; tone?: "pos" | "warn" }) {
   const cls = tone === "pos" ? "text-emerald-600" : tone === "warn" ? "text-amber-500" : "text-foreground";
   return (
-    <div className="bg-card border border-border rounded-xl p-4">
-      <div className="text-muted-foreground" style={{ fontSize: "0.72rem", fontWeight: 500 }}>{lab}</div>
-      <div className={cls} style={{ fontSize: "1.25rem", fontWeight: 700, letterSpacing: "-0.02em" }}>{val}</div>
-      {sub && <div className="text-muted-foreground mt-0.5" style={{ fontSize: "0.68rem" }}>{sub}</div>}
+    <div className="bg-card border border-border rounded-xl px-3 py-2.5 min-w-0">
+      <div className="text-muted-foreground truncate" style={{ fontSize: "0.68rem", fontWeight: 500 }}>{lab}</div>
+      <div className={`${cls} truncate`} style={{ fontSize: "clamp(0.85rem, 2.1vw, 1.05rem)", fontWeight: 700, letterSpacing: "-0.02em" }}>{val}</div>
+      {sub && <div className="text-muted-foreground truncate" style={{ fontSize: "0.62rem" }}>{sub}</div>}
     </div>
   );
 }
@@ -160,7 +160,7 @@ export function ClientAnalysisPage({ onNavigate, selectedClient, profile = "rep"
       </div>
 
       {/* Indicadores */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div className="grid grid-cols-4 gap-2 md:gap-3">
         <Tile lab="Limite" val={brl(limite)} />
         <Tile lab="Saldo do limite" val={brl(saldo)} tone="pos" sub={`${100 - pctUsado}% disponível`} />
         <Tile lab="Duplicatas a vencer" val={brl(duplicatas)} />
