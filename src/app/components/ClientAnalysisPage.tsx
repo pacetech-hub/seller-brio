@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Sparkles, Send } from "lucide-react";
+import { Sparkles, Send, MessageSquareText, ChevronRight } from "lucide-react";
+import { Dialog, DialogContent, DialogTitle, DialogDescription } from "./ui/dialog";
 import {
   ResponsiveContainer, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend,
 } from "recharts";
@@ -9,6 +10,7 @@ import type { View } from "./Sidebar";
 interface Props {
   onNavigate: (view: View) => void;
   selectedClient: Client | null;
+  profile?: "admin" | "rep" | "lojista";
 }
 
 const brl = (n: number) => "R$ " + n.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -47,11 +49,27 @@ const vencimentos = [
   { mes: "jul/27", aVencer: 10000, abertos: 15000 },
 ];
 
-const mensagensIniciais = [
-  { de: "Regional", lado: "esq", texto: "Loja com bom giro. Vale levar a coleção nova." },
-  { de: "Representante", lado: "dir", texto: "Combinado. Passo na loja esta semana." },
-  { de: "Cobrança", lado: "esq", texto: "Nada em aberto por aqui. O cliente paga em dia." },
+type Nota = { id: number; autor: string; area: string; quando: string; tipo: "Observação" | "Incidente"; texto: string };
+
+const notasIniciais: Nota[] = [
+  { id: 1, autor: "Paulo Ribeiro", area: "Cobrança", quando: "2026-12-10T09:42:00", tipo: "Observação", texto: "Nada em aberto. O cliente paga em dia e antecipou dois títulos neste mês." },
+  { id: 2, autor: "Juliana Prado", area: "Logística", quando: "2026-12-04T15:20:00", tipo: "Incidente", texto: "Pedido PED-2026-0388 chegou com 2 caixas avariadas. Reposição já enviada, cliente avisado." },
+  { id: 3, autor: "Rafael Moura", area: "Regional", quando: "2026-11-28T11:05:00", tipo: "Observação", texto: "Loja com bom giro. Vale levar a coleção nova e conversar sobre ampliar o prazo." },
+  { id: 4, autor: "Marcos Andrade", area: "Representante", quando: "2026-11-20T17:30:00", tipo: "Observação", texto: "Combinado de passar na loja esta semana para apresentar a coleção de verão." },
 ];
+
+const fmtQuando = (iso: string) => {
+  const d = new Date(iso);
+  return d.toLocaleDateString("pt-BR", { day: "2-digit", month: "short", year: "numeric" }).replace(".", "") +
+    " às " + d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+};
+
+const autorLogado = {
+  rep: { autor: "Marcos Andrade", area: "Representante" },
+  admin: { autor: "Equipe Indústria", area: "Indústria" },
+  lojista: { autor: "Lojista", area: "Cliente" },
+};
+
 
 function Card({ title, hint, span = 12, children }: { title: string; hint?: string; span?: number; children: React.ReactNode }) {
   const colMap: Record<number, string> = { 4: "lg:col-span-4", 5: "lg:col-span-5", 6: "lg:col-span-6", 7: "lg:col-span-7", 12: "lg:col-span-12" };
@@ -84,9 +102,11 @@ function Row({ lab, val }: { lab: string; val: string }) {
   );
 }
 
-export function ClientAnalysisPage({ onNavigate, selectedClient }: Props) {
-  const [mensagens, setMensagens] = useState(mensagensIniciais);
+export function ClientAnalysisPage({ onNavigate, selectedClient, profile = "rep" }: Props) {
+  const [notas, setNotas] = useState<Nota[]>(notasIniciais);
+  const [notasOpen, setNotasOpen] = useState(false);
   const [texto, setTexto] = useState("");
+  const [tipo, setTipo] = useState<Nota["tipo"]>("Observação");
 
   if (!selectedClient) {
     return (
@@ -105,8 +125,10 @@ export function ClientAnalysisPage({ onNavigate, selectedClient }: Props) {
   const pctUsado = Math.round((usado / limite) * 100);
   const enviar = () => {
     if (!texto.trim()) return;
-    setMensagens((m) => [...m, { de: "Representante", lado: "dir", texto: texto.trim() }]);
+    const eu = autorLogado[profile];
+    setNotas((n) => [{ id: Date.now(), ...eu, quando: new Date().toISOString(), tipo, texto: texto.trim() }, ...n]);
     setTexto("");
+    setTipo("Observação");
   };
 
   return (
@@ -276,37 +298,84 @@ export function ClientAnalysisPage({ onNavigate, selectedClient }: Props) {
           </p>
         </Card>
 
-        <Card title="Chat do cliente" hint="Regional, representante, crédito e cobrança. Demo: nada é enviado." span={12}>
-          <div className="space-y-2.5">
-            {mensagens.map((m, i) => (
-              <div key={i} className={`flex ${m.lado === "dir" ? "justify-end" : "justify-start"}`}>
-                <div className={`max-w-[80%] rounded-lg px-3 py-2 ${m.lado === "dir" ? "bg-primary/10" : "bg-secondary/60"}`}>
-                  <p className="text-muted-foreground" style={{ fontSize: "0.65rem", fontWeight: 600 }}>{m.de}</p>
-                  <p className="text-foreground" style={{ fontSize: "0.85rem" }}>{m.texto}</p>
+        <Card title="Observações e considerações" hint="Registros de qualquer área da empresa e do representante sobre este cliente." span={12}>
+          <button
+            onClick={() => setNotasOpen(true)}
+            className="w-full flex items-center justify-between gap-3 rounded-lg border border-border bg-secondary/30 hover:bg-secondary/60 transition-colors px-4 py-3 text-left"
+          >
+            <span className="flex items-center gap-3">
+              <MessageSquareText className="w-5 h-5 text-primary" />
+              <span>
+                <span className="block text-foreground" style={{ fontSize: "0.88rem", fontWeight: 600 }}>Observações e Considerações sobre o cliente</span>
+                <span className="block text-muted-foreground" style={{ fontSize: "0.72rem" }}>
+                  {notas.length} registros · último de {notas[0].autor} ({notas[0].area}) em {fmtQuando(notas[0].quando)}
+                </span>
+              </span>
+            </span>
+            <ChevronRight className="w-4 h-4 text-muted-foreground shrink-0" />
+          </button>
+        </Card>
+      </div>
+      <Dialog open={notasOpen} onOpenChange={setNotasOpen}>
+        <DialogContent className="max-w-xl gap-0 p-0 overflow-hidden max-h-[85vh] flex flex-col" aria-describedby="notas-desc">
+          <div className="px-6 pt-5 pb-3 border-b border-border">
+            <DialogTitle style={{ fontSize: "1.05rem", fontWeight: 600 }}>Observações e Considerações</DialogTitle>
+            <DialogDescription id="notas-desc" className="text-muted-foreground mt-1" style={{ fontSize: "0.78rem" }}>
+              {selectedClient.name} · qualquer área pode registrar incidentes e observações. Demo: nada é enviado.
+            </DialogDescription>
+          </div>
+
+          <div className="flex-1 overflow-y-auto px-6 py-4 space-y-3">
+            {notas.map((n) => (
+              <div key={n.id} className="rounded-lg border border-border p-3">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                  <span className="text-foreground" style={{ fontSize: "0.82rem", fontWeight: 600 }}>{n.autor}</span>
+                  <span className="px-2 py-0.5 rounded-full bg-secondary text-muted-foreground" style={{ fontSize: "0.65rem", fontWeight: 600 }}>{n.area}</span>
+                  <span className={`px-2 py-0.5 rounded-full ${n.tipo === "Incidente" ? "bg-amber-500/15 text-amber-600" : "bg-primary/10 text-primary"}`} style={{ fontSize: "0.65rem", fontWeight: 600 }}>{n.tipo}</span>
+                  <span className="text-muted-foreground ml-auto" style={{ fontSize: "0.7rem" }}>{fmtQuando(n.quando)}</span>
                 </div>
+                <p className="text-foreground mt-1.5" style={{ fontSize: "0.85rem", lineHeight: 1.5 }}>{n.texto}</p>
               </div>
             ))}
           </div>
-          <div className="flex items-center gap-2 mt-4">
-            <input
+
+          <div className="border-t border-border px-6 py-4 space-y-2.5">
+            <p className="text-muted-foreground" style={{ fontSize: "0.72rem" }}>
+              Registrando como <strong className="text-foreground">{autorLogado[profile].autor}</strong> · {autorLogado[profile].area}
+            </p>
+            <textarea
               value={texto}
               onChange={(e) => setTexto(e.target.value)}
-              onKeyDown={(e) => e.key === "Enter" && enviar()}
-              placeholder="Mensagem como Representante"
-              className="flex-1 h-10 px-3 rounded-lg border border-border bg-input-background outline-none focus:border-primary"
+              rows={3}
+              placeholder="Escreva uma observação ou o relato de um incidente"
+              className="w-full px-3 py-2 rounded-lg border border-border bg-input-background outline-none focus:border-primary resize-none"
               style={{ fontSize: "0.85rem" }}
             />
-            <button
-              onClick={enviar}
-              disabled={!texto.trim()}
-              className="h-10 px-4 rounded-lg bg-primary text-primary-foreground disabled:opacity-40 inline-flex items-center gap-1.5"
-              style={{ fontSize: "0.82rem", fontWeight: 600 }}
-            >
-              <Send className="w-3.5 h-3.5" /> Enviar
-            </button>
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex gap-1.5">
+                {(["Observação", "Incidente"] as const).map((t) => (
+                  <button
+                    key={t}
+                    onClick={() => setTipo(t)}
+                    className={`px-3 py-1 rounded-full transition-colors ${tipo === t ? "bg-primary text-primary-foreground" : "bg-secondary text-muted-foreground hover:text-foreground"}`}
+                    style={{ fontSize: "0.75rem", fontWeight: 500 }}
+                  >
+                    {t}
+                  </button>
+                ))}
+              </div>
+              <button
+                onClick={enviar}
+                disabled={!texto.trim()}
+                className="h-9 px-4 rounded-lg bg-primary text-primary-foreground disabled:opacity-40 inline-flex items-center gap-1.5"
+                style={{ fontSize: "0.82rem", fontWeight: 600 }}
+              >
+                <Send className="w-3.5 h-3.5" /> Registrar
+              </button>
+            </div>
           </div>
-        </Card>
-      </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

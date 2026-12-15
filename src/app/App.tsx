@@ -261,7 +261,7 @@ export default function App() {
       case 'clients':
         return <ClientsPage onNavigate={navigate} selectedClient={selectedClient} setSelectedClient={setSelectedClient} />;
       case 'client-analysis':
-        return <ClientAnalysisPage onNavigate={navigate} selectedClient={selectedClient} />;
+        return <ClientAnalysisPage onNavigate={navigate} selectedClient={selectedClient} profile={profile} />;
       case 'profile':
         return <ProfilePage profile={profile} />;
       case 'stock':
