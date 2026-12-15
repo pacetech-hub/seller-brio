@@ -1,10 +1,11 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Sparkles, Send, MessageSquareText, ChevronRight } from "lucide-react";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "./ui/dialog";
 import {
   ResponsiveContainer, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend,
 } from "recharts";
 import type { Client } from "../data/mockData";
+import { getNotas, addNota, type Nota } from "../data/clientNotes";
 import type { View } from "./Sidebar";
 
 interface Props {
@@ -47,15 +48,6 @@ const vencimentos = [
   { mes: "mai/27", aVencer: 30000, abertos: 25000 },
   { mes: "jun/27", aVencer: 20000, abertos: 20000 },
   { mes: "jul/27", aVencer: 10000, abertos: 15000 },
-];
-
-type Nota = { id: number; autor: string; area: string; quando: string; tipo: "Observação" | "Incidente"; texto: string };
-
-const notasIniciais: Nota[] = [
-  { id: 1, autor: "Paulo Ribeiro", area: "Cobrança", quando: "2026-12-10T09:42:00", tipo: "Observação", texto: "Nada em aberto. O cliente paga em dia e antecipou dois títulos neste mês." },
-  { id: 2, autor: "Juliana Prado", area: "Logística", quando: "2026-12-04T15:20:00", tipo: "Incidente", texto: "Pedido PED-2026-0388 chegou com 2 caixas avariadas. Reposição já enviada, cliente avisado." },
-  { id: 3, autor: "Rafael Moura", area: "Regional", quando: "2026-11-28T11:05:00", tipo: "Observação", texto: "Loja com bom giro. Vale levar a coleção nova e conversar sobre ampliar o prazo." },
-  { id: 4, autor: "Marcos Andrade", area: "Representante", quando: "2026-11-20T17:30:00", tipo: "Observação", texto: "Combinado de passar na loja esta semana para apresentar a coleção de verão." },
 ];
 
 const fmtQuando = (iso: string) => {
@@ -103,7 +95,8 @@ function Row({ lab, val }: { lab: string; val: string }) {
 }
 
 export function ClientAnalysisPage({ onNavigate, selectedClient, profile = "rep" }: Props) {
-  const [notas, setNotas] = useState<Nota[]>(notasIniciais);
+  const [notas, setNotas] = useState<Nota[]>(() => (selectedClient ? getNotas(selectedClient.id) : []));
+  useEffect(() => { setNotas(selectedClient ? getNotas(selectedClient.id) : []); }, [selectedClient?.id]);
   const [notasOpen, setNotasOpen] = useState(false);
   const [texto, setTexto] = useState("");
   const [tipo, setTipo] = useState<Nota["tipo"]>("Observação");
@@ -126,7 +119,8 @@ export function ClientAnalysisPage({ onNavigate, selectedClient, profile = "rep"
   const enviar = () => {
     if (!texto.trim()) return;
     const eu = autorLogado[profile];
-    setNotas((n) => [{ id: Date.now(), ...eu, quando: new Date().toISOString(), tipo, texto: texto.trim() }, ...n]);
+    addNota(selectedClient.id, { id: Date.now(), ...eu, quando: new Date().toISOString(), tipo, texto: texto.trim() });
+    setNotas(getNotas(selectedClient.id));
     setTexto("");
     setTipo("Observação");
   };
@@ -308,7 +302,7 @@ export function ClientAnalysisPage({ onNavigate, selectedClient, profile = "rep"
               <span>
                 <span className="block text-foreground" style={{ fontSize: "0.88rem", fontWeight: 600 }}>Observações e Considerações sobre o cliente</span>
                 <span className="block text-muted-foreground" style={{ fontSize: "0.72rem" }}>
-                  {notas.length} registros · último de {notas[0].autor} ({notas[0].area}) em {fmtQuando(notas[0].quando)}
+                  {notas.length ? `${notas.length} registros · último de ${notas[0].autor} (${notas[0].area}) em ${fmtQuando(notas[0].quando)}` : "Nenhum registro ainda"}
                 </span>
               </span>
             </span>
