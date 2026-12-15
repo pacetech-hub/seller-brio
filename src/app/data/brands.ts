@@ -5,6 +5,8 @@ import molecaLogo from "../../assets/beira-rio/marcas/moleca.png";
 import molekinhaLogo from "../../assets/beira-rio/marcas/molekinha.png";
 import molekinhoLogo from "../../assets/beira-rio/marcas/molekinho.png";
 import bannerMoleca from "../../assets/beira-rio/banner-moleca.webp";
+import bannerMolecaDeitada from "../../assets/beira-rio/banner-moleca-chapeu-deitada.webp";
+import bannerVizzanoPraia from "../../assets/beira-rio/banner-vizzano-praia.webp";
 import bannerMolecaChapeu from "../../assets/beira-rio/banner-moleca-chapeu.webp";
 import bannerMolecaFranja from "../../assets/beira-rio/banner-moleca-franja.webp";
 import bannerMolecaAna from "../../assets/beira-rio/banner-moleca-ana-castela.webp";
@@ -73,6 +75,7 @@ export const brands: Brand[] = [
     ],
     primary: "oklch(0.22 0.01 80)", primaryForeground: "oklch(1 0 0)",
     banners: [
+      { src: bannerVizzanoPraia, alt: "Vizzano — campanha", position: "50% 50%" },
       { src: bannerVizzanoCampanha, alt: "Vizzano — campanha", position: "50% 20%", heroPosition: "50% 14%" },
       { src: bannerVizzanoBolsa, alt: "Vizzano", position: "50% 3%", heroPosition: "45% 10%" },
       { src: bannerVizzanoSandalia, alt: "Vizzano — sandália dourada", position: "50% 55%" },
@@ -91,6 +94,7 @@ export const brands: Brand[] = [
     ],
    primary: "#e72278", primaryForeground: "#f3eb4f",
     banners: [
+      { src: bannerMolecaDeitada, alt: "Moleca — campanha", position: "50% 50%" },
       { src: bannerMoleca, alt: "Moleca & Ana Castela", position: "50% 22%", heroPosition: "50% 10%" },
       { src: bannerMolecaAna, alt: "Moleca — Ana Castela", position: "50% 20%" },
       { src: bannerMolecaChapeu, alt: "Moleca — coleção", position: "50% 30%" },
