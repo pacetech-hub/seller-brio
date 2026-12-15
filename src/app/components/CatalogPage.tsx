@@ -6,6 +6,7 @@ import {
 } from "lucide-react";
 import { products, Product, formatCurrency, Client } from "../data/mockData";
 import { ImageSearchDialog } from "./ImageSearchDialog";
+import { defaultFilters } from "./LojistaFiltersSidebar";
 import { signatureOf, similarity, type Signature } from "../lib/imageSearch";
 
 import type { CartContext, CartCreator } from "./CartsListPage";
@@ -575,6 +576,25 @@ export function CatalogPage({ scopeLines, onNavigate, externalFilters, onExterna
 
   const hasActiveFilters = selectedLine !== 'Todos' || selectedCategory !== 'Todos' || selectedCollection !== 'Todas';
 
+  const externalActive = usingExternal && (
+    externalFilters!.line !== 'Todos' ||
+    externalFilters!.category !== 'Todos' ||
+    externalFilters!.colors.length > 0 ||
+    externalFilters!.priceRange[0] !== defaultFilters.priceRange[0] ||
+    externalFilters!.priceRange[1] !== defaultFilters.priceRange[1]
+  );
+  const canClear = hasActiveFilters || externalActive || search !== '' || !!imageQuery || sortBy !== 'relevância';
+  const clearAll = () => {
+    if (usingExternal && onExternalFiltersChange) onExternalFiltersChange({ ...defaultFilters, priceTable: externalFilters!.priceTable });
+    setInternalSearch('');
+    setSelectedLine('Todos');
+    setSelectedCategory('Todos');
+    setSelectedCollection('Todas');
+    setSortBy('relevância');
+    setImageQuery(null);
+    setUploadUrl(null);
+  };
+
   return (
     <div className="p-6 space-y-5 max-w-[1400px] mx-auto w-full">
 
@@ -614,6 +634,17 @@ export function CatalogPage({ scopeLines, onNavigate, externalFilters, onExterna
             {imageSearching ? <Loader2 className="w-4.5 h-4.5 animate-spin" /> : <ScanSearch className="w-[18px] h-[18px]" />}
           </button>
         </div>
+
+        {canClear && (
+          <button
+            onClick={clearAll}
+            className="flex items-center gap-1.5 px-3.5 py-2.5 rounded-lg border border-border bg-card text-muted-foreground hover:text-foreground hover:border-primary/40 transition-colors"
+            style={{ fontSize: '0.83rem', fontWeight: 500 }}
+          >
+            <X className="w-3.5 h-3.5" />
+            Limpar filtros
+          </button>
+        )}
 
         {!usingExternal && (
           <button
