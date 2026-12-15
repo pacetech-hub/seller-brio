@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Clock, Package2, RotateCcw, Eye, Search, Filter, ChevronDown, Download, FileText } from "lucide-react";
-import { orders, formatCurrency, formatDate } from "../data/mockData";
+import { orders, formatCurrency, formatDate, type Client } from "../data/mockData";
 
 type View = 'dashboard' | 'catalog' | 'order-grade' | 'cart' | 'history' | 'marketing' | 'sellout' | 'admin' | 'clients';
 
@@ -9,6 +9,8 @@ type Profile = 'admin' | 'rep' | 'lojista';
 interface OrderHistoryProps {
   onNavigate: (view: View) => void;
   profile?: Profile;
+  /** Quando informado, mostra só os pedidos deste cliente. */
+  selectedClient?: Client | null;
 }
 
 const statusColors: Record<string, string> = {
@@ -27,16 +29,19 @@ const statusDot: Record<string, string> = {
   'entregue': 'bg-purple-400',
 };
 
-export function OrderHistory({ onNavigate, profile = 'admin' }: OrderHistoryProps) {
+export function OrderHistory({ onNavigate, profile = 'admin', selectedClient }: OrderHistoryProps) {
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('todos');
   const [expandedId, setExpandedId] = useState<string | null>(null);
 
   const statuses = ['todos', 'aprovado', 'em análise', 'faturado', 'entregue', 'cancelado'];
 
-  const baseOrders = profile === 'rep'
-    ? orders.filter(o => o.rep === 'Marcos Andrade')
-    : orders;
+  const baseOrders = (selectedClient
+    ? orders.filter(o => o.clientId === selectedClient.id)
+    : profile === 'rep'
+      ? orders.filter(o => o.rep === 'Marcos Andrade')
+      : orders
+  ).slice().sort((a, b) => b.date.localeCompare(a.date));
 
   const filtered = baseOrders.filter(o => {
     const matchSearch = o.id.toLowerCase().includes(search.toLowerCase()) ||
@@ -50,6 +55,11 @@ export function OrderHistory({ onNavigate, profile = 'admin' }: OrderHistoryProp
 
   return (
     <div className="p-6 max-w-[1400px] mx-auto w-full space-y-5">
+      {selectedClient && (
+        <p className="text-muted-foreground" style={{ fontSize: '0.85rem' }}>
+          Últimos pedidos de <span className="text-foreground" style={{ fontWeight: 600 }}>{selectedClient.name}</span>
+        </p>
+      )}
       {/* Stats */}
       <div className="grid grid-cols-3 gap-4">
         {[

@@ -251,7 +251,7 @@ export default function App() {
           />
         );
       case 'history':
-        return <OrderHistory onNavigate={navigate} profile={profile} />;
+        return <OrderHistory onNavigate={navigate} profile={profile} selectedClient={profile === 'rep' ? selectedClient : null} />;
       case 'marketing':
         return <MarketingStudio />;
       case 'sellout':

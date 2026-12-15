@@ -2352,6 +2352,11 @@ export const products: Product[] = [
 
 export const orders: Order[] = [
   { id: 'PED-2026-0412', date: '2026-06-09', client: 'Calçadão Paulista LTDA', clientId: 'CLI-001', rep: 'Marcos Andrade', status: 'aprovado', total: 10540.00, items: 124, paymentCondition: '5x sem juros', collection: 'Coleção 2026' },
+  { id: 'PED-2026-0388', date: '2026-05-12', client: 'Calçadão Paulista LTDA', clientId: 'CLI-001', rep: 'Marcos Andrade', status: 'entregue', total: 18240.00, items: 212, paymentCondition: '5x sem juros', collection: 'Coleção 2026' },
+  { id: 'PED-2026-0341', date: '2026-04-03', client: 'Calçadão Paulista LTDA', clientId: 'CLI-001', rep: 'Marcos Andrade', status: 'entregue', total: 12960.00, items: 150, paymentCondition: '5x sem juros', collection: 'Coleção 2026' },
+  { id: 'PED-2026-0287', date: '2026-02-20', client: 'Calçadão Paulista LTDA', clientId: 'CLI-001', rep: 'Marcos Andrade', status: 'entregue', total: 21480.00, items: 248, paymentCondition: '4x sem juros', collection: 'Coleção 2026' },
+  { id: 'PED-2025-1096', date: '2025-11-18', client: 'Calçadão Paulista LTDA', clientId: 'CLI-001', rep: 'Marcos Andrade', status: 'entregue', total: 14320.00, items: 168, paymentCondition: '5x sem juros', collection: 'Coleção 2025' },
+  { id: 'PED-2025-0874', date: '2025-08-26', client: 'Calçadão Paulista LTDA', clientId: 'CLI-001', rep: 'Marcos Andrade', status: 'entregue', total: 9860.00, items: 116, paymentCondition: '5x sem juros', collection: 'Coleção 2025' },
   { id: 'PED-2026-0411', date: '2026-06-08', client: 'Sapataria Mineira', clientId: 'CLI-002', rep: 'Fernanda Lima', status: 'faturado', total: 7310.00, items: 86, paymentCondition: '5x sem juros', collection: 'Coleção 2026' },
   { id: 'PED-2026-0410', date: '2026-06-07', client: 'Mundo dos Sapatos RJ', clientId: 'CLI-003', rep: 'Carlos Mendes', status: 'em análise', total: 14616.00, items: 168, paymentCondition: '5x sem juros', collection: 'Coleção 2026' },
   { id: 'PED-2026-0409', date: '2026-06-06', client: 'Pé de Pato Bahia', clientId: 'CLI-004', rep: 'Ana Santos', status: 'entregue', total: 5760.00, items: 72, paymentCondition: '3x sem juros', collection: 'Coleção 2026' },
