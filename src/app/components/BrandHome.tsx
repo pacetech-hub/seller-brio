@@ -11,7 +11,7 @@ interface BrandHomeProps {
   brandId: string;
   cartCount: number;
   onSelectBrand: (brandId: string) => void;
-  onEnter: (view: View, opts?: { category?: string; search?: string }) => void;
+  onEnter: (view: View, opts?: { category?: string; search?: string; product?: boolean }) => void;
   onLogout: () => void;
 }
 
@@ -180,7 +180,7 @@ export function BrandHome({ profile, brandId, cartCount, onSelectBrand, onEnter,
         {bestSellers.map((p, i) => (
           <button
             key={p.id}
-            onClick={() => onEnter("catalog", { search: p.name })}
+            onClick={() => onEnter("catalog", { search: p.name, product: true })}
             className="shrink-0 snap-start w-[22.5%] text-left border border-border bg-white overflow-hidden hover:shadow-lg transition-shadow"
           >
             <div className="bg-primary text-primary-foreground px-3 pt-3 pb-1 text-right">

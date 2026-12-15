@@ -77,9 +77,10 @@ export default function App() {
     if (id === ALL_BRANDS) setBrandHome(false);
   };
 
-  const enterFromBrandHome = (view: View, opts?: { category?: string; search?: string }) => {
+  const enterFromBrandHome = (view: View, opts?: { category?: string; search?: string; product?: boolean }) => {
     setCatalogFilters({ ...defaultFilters, category: opts?.category ?? 'Todos', search: opts?.search ?? '' });
-    setCurrentView(view);
+    // Representante sempre cai na lista de clientes; só vai direto ao catálogo ao clicar num produto.
+    setCurrentView(view === 'catalog' && profile === 'rep' && !opts?.product ? 'clients' : view);
     setBrandHome(false);
   };
 
