@@ -3,7 +3,7 @@ import { toast } from "sonner";
 import {
   Search, Filter, Grid3X3, List, Heart, Star, ShoppingCart,
   X, Package2, Zap, Check, Plus, Store, UserCheck, ScanSearch, Loader2,
-  MoreHorizontal, ShoppingBag, Sparkles, Leaf, ShieldCheck, Recycle,
+  MoreHorizontal, ShoppingBag, Sparkles, TrendingUp, TrendingDown, Leaf, ShieldCheck, Recycle,
 } from "lucide-react";
 import { products, Product, formatCurrency, Client } from "../data/mockData";
 import { ImageSearchDialog } from "./ImageSearchDialog";
@@ -422,6 +422,17 @@ function ProductDetailModal({ product, scoped, favoriteIds, onClose, onAddGrade,
   const sizes = Object.keys(cur.grades).map(Number).sort((a, b) => a - b);
   const isLaunch = getAttr(cur, 'lancamento').includes('Lançamento do mês');
   const isTop = cur.soldUnits > 900;
+  // Inteligência de venda (simulada): determinística por produto.
+  const hh = (salt: string) => { let h = 0; for (const ch of cur.id + salt) h = (h * 31 + ch.charCodeAt(0)) % 1000; return h / 1000; };
+  const pares30 = Math.max(120, Math.round(cur.soldUnits * (0.22 + hh('p') * 0.12) / 10) * 10);
+  const growth = Math.round(-6 + hh('g') * 24);
+  const mixRank = 1 + scoped.filter(p => p.line === cur.line && p.soldUnits > cur.soldUnits).length;
+  const regiao = ['Sul', 'Sudeste', 'Nordeste', 'Centro-Oeste'][Math.floor(hh('r') * 4)];
+  const sugestaoIA = growth >= 10
+    ? `Giro alto nas lojas da região ${regiao}. Ofereça este modelo no próximo pedido.`
+    : growth >= 0
+      ? `Giro estável nas lojas da região ${regiao}. Mantenha este modelo na reposição.`
+      : `Giro em queda nas lojas da região ${regiao}. Considere oferecer em condição promocional.`;
   const diffs = Array.from(new Set([...getAttr(cur, 'diferenciais'), 'Conforto', 'Antibacteriano'])).filter(d => diffInfo[d]).slice(0, 3);
 
   return (
@@ -506,6 +517,29 @@ function ProductDetailModal({ product, scoped, favoriteIds, onClose, onAddGrade,
                   <p className="text-muted-foreground mono" style={{ fontSize: '1.1rem', fontWeight: 600 }}>{formatCurrency(cur.priceRetail)}</p>
                 </div>
               </div>
+            </div>
+          </div>
+
+          {/* Inteligência de venda */}
+          <div className="px-5 pb-5">
+            <div className="rounded-xl border border-primary/25 bg-primary/5 p-4">
+              <p className="flex items-center gap-1.5 text-primary" style={{ fontSize: '0.85rem', fontWeight: 600 }}>
+                <Sparkles className="w-4 h-4" /> Inteligência de venda · últimos 30 dias
+              </p>
+              <p className="mt-3 text-foreground" style={{ fontSize: '0.85rem' }}>
+                <span className="mono" style={{ fontSize: '1.1rem', fontWeight: 700 }}>{pares30.toLocaleString('pt-BR')} pares</span>
+                <span className="text-muted-foreground ml-2">vendidos nas lojas</span>
+              </p>
+              <p className="mt-2 flex items-center gap-3 flex-wrap" style={{ fontSize: '0.85rem' }}>
+                <span className={`inline-flex items-center gap-1 ${growth >= 0 ? 'text-emerald-600' : 'text-amber-600'}`} style={{ fontWeight: 700 }}>
+                  {growth >= 0 ? <TrendingUp className="w-4 h-4" /> : <TrendingDown className="w-4 h-4" />}
+                  {growth >= 0 ? '+' : ''}{growth}% vs. mês anterior
+                </span>
+                <span className="text-muted-foreground">{mixRank}º do mix {cur.line}</span>
+              </p>
+              <p className="mt-3 text-muted-foreground" style={{ fontSize: '0.78rem', lineHeight: 1.5 }}>
+                Sugestão da IA: {sugestaoIA}
+              </p>
             </div>
           </div>
 
