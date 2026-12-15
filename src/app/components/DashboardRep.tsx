@@ -19,7 +19,7 @@ const fmt = (n: number) => n.toLocaleString('pt-BR');
 
 function Card({ title, hint, span = 12, children, right }: { title?: string; hint?: string; span?: number; children: React.ReactNode; right?: React.ReactNode }) {
   const colMap:Record<number,string>={3:'lg:col-span-3',4:'lg:col-span-4',5:'lg:col-span-5',6:'lg:col-span-6',7:'lg:col-span-7',8:'lg:col-span-8',9:'lg:col-span-9',12:'lg:col-span-12'};
-  const colClass = colMap[span] || 'lg:col-span-12';
+  const colClass = span === 0 ? 'min-w-0' : (colMap[span] || 'lg:col-span-12');
   return (
     <div className={`bg-card border border-border rounded-xl p-5 ${colClass}`}>
       {(title || right) && (
@@ -188,10 +188,10 @@ export function DashboardRep({ onNavigate, selectedClient }: DashboardRepProps) 
           </div>
         }
       >
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-2 gap-4">
           <MetaPanel v={d.sub} />
           <MetaPanel v={d.main} />
-          <div>
+          <div className="col-span-2">
             <ResponsiveContainer width="100%" height={220}>
               <BarChart data={d.bars}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" vertical={false} />
@@ -230,7 +230,7 @@ export function DashboardRep({ onNavigate, selectedClient }: DashboardRepProps) 
         </Card>
 
         <Card title="Ticket médio" hint="Valor médio por pedido" span={4}>
-          <div className="space-y-3">
+          <div className="grid grid-cols-2 gap-3">
             <Tile lab="Atual (semana)" val={brl(1840)} sub="▲ 7% vs semana anterior" tone="pos" />
             <Tile lab="Acumulado (ano)" val={brl(1720)} sub="— referência" />
           </div>
@@ -313,14 +313,14 @@ export function DashboardRep({ onNavigate, selectedClient }: DashboardRepProps) 
 
       {/* VENDA POR REGIÃO */}
       <div className="text-muted-foreground uppercase tracking-wider" style={{ fontSize: '0.7rem', fontWeight: 600 }}>Venda por região — território</div>
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <Card title="Por estado" span={6}>
+      <div className="grid grid-cols-2 gap-4">
+        <Card title="Por estado" span={0}>
           <Rank rows={ufRank} />
           <div className="mt-3">
             <Tile lab="Total do território" val={brl(214000)} sub="▲ 6% vs período anterior" tone="pos" />
           </div>
         </Card>
-        <Card title="Por cidade" span={6}>
+        <Card title="Por cidade" span={0}>
           <Rank rows={cidRank} />
         </Card>
       </div>
@@ -377,8 +377,8 @@ export function DashboardRep({ onNavigate, selectedClient }: DashboardRepProps) 
 
       {/* RECOMENDAÇÕES */}
       <div className="text-muted-foreground uppercase tracking-wider" style={{ fontSize: '0.7rem', fontWeight: 600 }}>Recomendações</div>
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <Card title="Clientes para atender" hint="Prioridade por recência, não atendidos e aguardando visita" span={6}>
+      <div className="grid grid-cols-2 gap-4">
+        <Card title="Clientes para atender" hint="Prioridade por recência, não atendidos e aguardando visita" span={0}>
           <div className="space-y-2">
             {[
               { c: 'Pé Descalço', m: 'sem compra há 47 dias · risco de churn' },
@@ -397,7 +397,7 @@ export function DashboardRep({ onNavigate, selectedClient }: DashboardRepProps) 
           </div>
         </Card>
 
-        <Card title="Produtos a oferecer" hint="Por cliente · histórico + região + ruptura + top produto" span={6}>
+        <Card title="Produtos a oferecer" hint="Por cliente · histórico + região + ruptura + top produto" span={0}>
           <div className="space-y-2">
             {[
               { c: 'Calçadão Paulista', p: 'Bota Chelsea Couro', m: 'top produto da região' },
