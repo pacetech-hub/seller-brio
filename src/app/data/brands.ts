@@ -19,6 +19,8 @@ export interface Banner {
   src: string;
   alt: string;
   position?: string;
+  /** Enquadramento no herói da home (formato mais quadrado em tablet). */
+  heroPosition?: string;
 }
 
 export interface Brand {
@@ -45,7 +47,7 @@ export const brands: Brand[] = [
     tagline: "Elegância em cada detalhe",
     primary: "oklch(0.22 0.01 80)", primaryForeground: "oklch(1 0 0)",
     banners: [
-      { src: bannerVizzanoBolsa, alt: "Vizzano", position: "50% 3%" },
+      { src: bannerVizzanoBolsa, alt: "Vizzano", position: "50% 3%", heroPosition: "45% 10%" },
       { src: bannerVizzanoSandalia, alt: "Vizzano — sandália dourada", position: "50% 55%" },
     ],
   },
@@ -54,7 +56,7 @@ export const brands: Brand[] = [
     tagline: "Atitude e cor para o dia a dia",
     primary: "oklch(0.5 0.2 5)", primaryForeground: "oklch(1 0 0)",
     banners: [
-      { src: bannerMoleca, alt: "Moleca & Ana Castela", position: "50% 5%" },
+      { src: bannerMoleca, alt: "Moleca & Ana Castela", position: "50% 5%", heroPosition: "58% 10%" },
       { src: bannerMolecaAna, alt: "Moleca — Ana Castela", position: "50% 20%" },
     ],
   },

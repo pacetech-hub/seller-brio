@@ -49,7 +49,7 @@ export function BrandHome({ profile, brandId, cartCount, onSelectBrand, onEnter,
     return [...seen.entries()];
   }, [brandProducts]);
   const bestSellers = useMemo(
-    () => [...brandProducts].sort((a, b) => b.soldUnits - a.soldUnits).slice(0, 8),
+    () => [...brandProducts].sort((a, b) => b.soldUnits - a.soldUnits).slice(0, 10),
     [brandProducts],
   );
   const launches = useMemo(
@@ -68,15 +68,15 @@ export function BrandHome({ profile, brandId, cartCount, onSelectBrand, onEnter,
             <img
               src={hero.src}
               alt={hero.alt}
-              className="w-full aspect-[3/2] md:aspect-[16/7] object-cover"
-              style={{ objectPosition: hero.position ?? "center" }}
+              className="w-full aspect-square md:aspect-[16/7] object-cover"
+              style={{ objectPosition: hero.heroPosition ?? hero.position ?? "center" }}
             />
           </button>
         ) : (
           <button
             onClick={() => onEnter("catalog")}
             aria-label={`Entrar no catálogo ${brand.name}`}
-            className="w-full text-left aspect-[3/2] md:aspect-[16/7] flex items-end md:items-center justify-between gap-6 px-6 md:px-14 pb-8 md:pb-0 pt-24"
+            className="w-full text-left aspect-square md:aspect-[16/7] flex items-end md:items-center justify-between gap-6 px-6 md:px-14 pb-8 md:pb-0 pt-24"
             style={{ background: `linear-gradient(135deg, ${brand.primary}, color-mix(in oklch, ${brand.primary} 60%, black))` }}
           >
             <div className="text-white min-w-0">
@@ -183,7 +183,7 @@ export function BrandHome({ profile, brandId, cartCount, onSelectBrand, onEnter,
           <button
             key={p.id}
             onClick={() => onEnter("catalog", { search: p.name })}
-            className="shrink-0 snap-start w-[46%] md:w-[23%] text-left border border-border bg-white overflow-hidden hover:shadow-lg transition-shadow"
+            className="shrink-0 snap-start w-[22.5%] text-left border border-border bg-white overflow-hidden hover:shadow-lg transition-shadow"
           >
             <div className="bg-primary text-primary-foreground px-3 pt-3 pb-1 text-right">
               <p className="line-clamp-3" style={{ fontSize: "0.85rem", lineHeight: 1.3 }}>{p.name}</p>
