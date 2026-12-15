@@ -26,7 +26,7 @@ export const priceTables = [
 
 
 const lines = ['Todos', 'Beira Rio', 'Vizzano', 'Moleca', 'Molekinha', 'Molekinho', 'BR Sport', 'Activitta'];
-const categories = ['Todos', 'Sapato', 'Sandália', 'Sapatilha', 'Tamanco', 'Botas', 'Casual', 'Clog', 'Flats'];
+const categories = ['Todos', 'Sapato', 'Sandália', 'Sapatilha', 'Tamanco', 'Botas', 'Casual', 'Clog', 'Flats', 'Sapato Casual', 'Bolsas'];
 
 const allColors = Array.from(
   new Set(products.flatMap(p => p.colors))
