@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { LayoutGrid, LogOut, Menu, ShoppingBag, ShoppingBasket, X } from "lucide-react";
 import brandLogo from "../../assets/brand-logo.png";
 import { ALL_BRANDS, allowedBrands, getBrand, type ProfileId } from "../data/brands";
-import { formatCurrency, products, type Product } from "../data/mockData";
+import { products, type Product } from "../data/mockData";
 import type { View } from "./Sidebar";
 import { DragScroll } from "./DragScroll";
 
@@ -38,6 +38,11 @@ const menuByProfile: Record<ProfileId, { label: string; view: View }[]> = {
 const sectionTitle = "px-5 md:px-8 pt-8 pb-3 text-muted-foreground uppercase";
 const sectionTitleStyle = { fontSize: "0.8rem", letterSpacing: "0.08em", fontWeight: 500 } as const;
 
+const monthName = (() => {
+  const m = new Date().toLocaleDateString("pt-BR", { month: "long" });
+  return m.charAt(0).toUpperCase() + m.slice(1);
+})();
+
 export function BrandHome({ profile, brandId, cartCount, onSelectBrand, onEnter, onLogout }: BrandHomeProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const list = allowedBrands(profile);
@@ -58,10 +63,6 @@ export function BrandHome({ profile, brandId, cartCount, onSelectBrand, onEnter,
     () => [...brandProducts].sort((a, b) => b.soldUnits - a.soldUnits).slice(0, 10),
     [brandProducts],
   );
-  const launches = useMemo(
-    () => [...brandProducts].reverse().slice(0, 6),
-    [brandProducts],
-  );
 
   const hero = brand.banners[0];
 
@@ -74,7 +75,7 @@ export function BrandHome({ profile, brandId, cartCount, onSelectBrand, onEnter,
             <img
               src={hero.src}
               alt={hero.alt}
-              className="w-full aspect-square md:aspect-[16/7] object-cover"
+              className="w-full aspect-[16/9] md:aspect-[16/6] object-cover"
               style={{ objectPosition: hero.heroPosition ?? hero.position ?? "center" }}
             />
           </button>
@@ -82,7 +83,7 @@ export function BrandHome({ profile, brandId, cartCount, onSelectBrand, onEnter,
           <button
             onClick={() => onEnter("catalog")}
             aria-label={`Entrar no catálogo ${brand.name}`}
-            className="w-full text-left aspect-square md:aspect-[16/7] flex items-end md:items-center justify-between gap-6 px-6 md:px-14 pb-8 md:pb-0 pt-24"
+            className="w-full text-left aspect-[16/9] md:aspect-[16/6] flex items-end md:items-center justify-between gap-6 px-6 md:px-14 pb-8 md:pb-0 pt-24"
             style={{ background: `linear-gradient(135deg, ${brand.primary}, color-mix(in oklch, ${brand.primary} 60%, black))` }}
           >
             <div className="text-white min-w-0">
@@ -161,30 +162,16 @@ export function BrandHome({ profile, brandId, cartCount, onSelectBrand, onEnter,
         ))}
       </DragScroll>
 
-      {/* Lançamentos */}
-      <p className={sectionTitle} style={sectionTitleStyle}>Lançamentos</p>
-      <DragScroll className="flex gap-3 px-5 md:px-8 pb-3">
-        {brand.banners.map((b, i) => (
-          <button key={i} onClick={() => onEnter("catalog")} className="shrink-0 snap-start w-[85%] md:w-[46%] aspect-[3/1] overflow-hidden rounded-sm">
-            <img src={b.src} alt={b.alt} className="w-full h-full object-cover" style={{ objectPosition: b.position ?? "center" }} />
-          </button>
-        ))}
-        {launches.map((p) => (
-          <button
-            key={p.id}
-            onClick={() => onEnter("catalog", { search: p.name })}
-            className="shrink-0 snap-start w-[85%] md:w-[46%] aspect-[3/1] overflow-hidden rounded-sm flex items-center justify-between px-6 text-white"
-            style={{ background: `linear-gradient(110deg, ${brand.primary}, color-mix(in oklch, ${brand.primary} 70%, white))` }}
-          >
-            <div className="text-left min-w-0">
-              <p className="opacity-80 uppercase" style={{ fontSize: "0.65rem", letterSpacing: "0.1em" }}>Coleção 2026</p>
-              <p className="truncate" style={{ fontSize: "1.05rem", fontWeight: 600 }}>{p.name}</p>
-              <p className="opacity-90" style={{ fontSize: "0.8rem" }}>{formatCurrency(p.price)}</p>
-            </div>
-            <img src={p.image} alt="" className="h-full w-auto max-w-[45%] object-contain py-3" />
-          </button>
-        ))}
-      </DragScroll>
+      {/* Lançamentos do mês */}
+      <div className="px-5 md:px-8 pt-6">
+        <button
+          onClick={() => onEnter("catalog")}
+          className="w-full h-11 bg-primary text-primary-foreground uppercase flex items-center justify-center hover:opacity-90 transition-opacity"
+          style={{ fontSize: "0.85rem", letterSpacing: "0.12em", fontWeight: 600 }}
+        >
+          Lançamentos do mês - {monthName}
+        </button>
+      </div>
 
       {/* Mais vendidos */}
       <p className={sectionTitle} style={sectionTitleStyle}>Mais vendidos</p>

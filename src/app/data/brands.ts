@@ -76,7 +76,7 @@ export const brands: Brand[] = [
     ],
    primary: "#d22d76", primaryForeground: "oklch(1 0 0)",
     banners: [
-      { src: bannerMoleca, alt: "Moleca & Ana Castela", position: "50% 22%", heroPosition: "50% 25%" },
+      { src: bannerMoleca, alt: "Moleca & Ana Castela", position: "50% 22%", heroPosition: "50% 10%" },
       { src: bannerMolecaAna, alt: "Moleca — Ana Castela", position: "50% 20%" },
       { src: bannerMolecaChapeu, alt: "Moleca — coleção", position: "50% 30%" },
       { src: bannerMolecaFranja, alt: "Moleca — coleção festa", position: "50% 30%" },
