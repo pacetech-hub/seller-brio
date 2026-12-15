@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Search, X, Grid3X3, List, Sparkles, Check, ChevronRight, ChevronLeft, Share2, Instagram, MessageCircle, Printer, Wand2, RefreshCw, Rocket, Tag, Trophy, Zap } from "lucide-react";
 import { products, formatCurrency } from "../data/mockData";
 import campaignPreviewMock from "@/assets/campaign-preview-mock.webp";
@@ -35,12 +35,22 @@ const AI_PROMPTS = [
   'Descubra a nova linha Beira Rio — onde tradição encontra inovação.',
 ];
 
-export function MarketingStudio() {
+/** scopeLines: marcas (product.line) liberadas; com uma marca escolhida só ela aparece. */
+export function MarketingStudio({ scopeLines }: { scopeLines?: string[] }) {
+  const scoped = scopeLines ? products.filter(p => scopeLines.includes(p.line)) : products;
   const [step, setStep] = useState(1);
   const [search, setSearch] = useState('');
   const [sortBy, setSortBy] = useState('relevância');
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
-  const [selectedProducts, setSelectedProducts] = useState<Set<string>>(new Set([products[0].id, products[4].id]));
+  const [selectedProducts, setSelectedProducts] = useState<Set<string>>(new Set(scoped.slice(0, 2).map(p => p.id)));
+  // Se a marca mudar, remove da seleção o que ficou fora do escopo.
+  const scopeKey = (scopeLines ?? []).join('|');
+  useEffect(() => {
+    setSelectedProducts(prev => {
+      const ok = new Set(Array.from(prev).filter(id => scoped.some(p => p.id === id)));
+      return ok.size === prev.size ? prev : (ok.size ? ok : new Set(scoped.slice(0, 2).map(p => p.id)));
+    });
+  }, [scopeKey]);
   const [objective, setObjective] = useState('lancamento');
   const [theme, setTheme] = useState('premium');
   const [prompt, setPrompt] = useState(AI_PROMPTS[0]);
@@ -48,13 +58,13 @@ export function MarketingStudio() {
   const [generated, setGenerated] = useState(false);
   const [promptSuggIdx, setPromptSuggIdx] = useState(0);
 
-  const selectedList = products.filter(p => selectedProducts.has(p.id));
+  const selectedList = scoped.filter(p => selectedProducts.has(p.id));
   const selectedTheme = THEMES.find(t => t.id === theme)!;
   const selectedObj = OBJECTIVES.find(o => o.id === objective)!;
   const ObjIcon = selectedObj.icon;
 
   const q = search.trim().toLowerCase();
-  const visibleProducts = products
+  const visibleProducts = scoped
     .filter(p => !q || `${p.name} ${p.reference} ${p.line}`.toLowerCase().includes(q))
     .sort((a, b) =>
       sortBy === 'preço ↑' ? a.price - b.price :
@@ -73,7 +83,7 @@ export function MarketingStudio() {
 
   // Marca da campanha: a que predomina entre os produtos escolhidos (empate → a do primeiro escolhido).
   const campanhaMarca = (() => {
-    const lines = products.filter(p => selectedProducts.has(p.id)).map(p => p.line);
+    const lines = scoped.filter(p => selectedProducts.has(p.id)).map(p => p.line);
     const count = new Map<string, number>();
     lines.forEach(l => count.set(l, (count.get(l) ?? 0) + 1));
     let best = lines[0], n = 0;
