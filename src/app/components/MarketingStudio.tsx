@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Sparkles, Check, ChevronRight, ChevronLeft, Share2, Instagram, MessageCircle, Printer, Wand2, RefreshCw, Rocket, Tag, Trophy, Zap } from "lucide-react";
+import { Search, X, Grid3X3, List, Sparkles, Check, ChevronRight, ChevronLeft, Share2, Instagram, MessageCircle, Printer, Wand2, RefreshCw, Rocket, Tag, Trophy, Zap } from "lucide-react";
 import { products, formatCurrency } from "../data/mockData";
 import campaignPreviewMock from "@/assets/campaign-preview-mock.webp";
 
@@ -27,6 +27,9 @@ const AI_PROMPTS = [
 
 export function MarketingStudio() {
   const [step, setStep] = useState(1);
+  const [search, setSearch] = useState('');
+  const [sortBy, setSortBy] = useState('relevância');
+  const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [selectedProducts, setSelectedProducts] = useState<Set<string>>(new Set([products[0].id, products[4].id]));
   const [objective, setObjective] = useState('lancamento');
   const [theme, setTheme] = useState('premium');
@@ -39,6 +42,15 @@ export function MarketingStudio() {
   const selectedTheme = THEMES.find(t => t.id === theme)!;
   const selectedObj = OBJECTIVES.find(o => o.id === objective)!;
   const ObjIcon = selectedObj.icon;
+
+  const q = search.trim().toLowerCase();
+  const visibleProducts = products
+    .filter(p => !q || `${p.name} ${p.reference} ${p.line}`.toLowerCase().includes(q))
+    .sort((a, b) =>
+      sortBy === 'preço ↑' ? a.price - b.price :
+      sortBy === 'preço ↓' ? b.price - a.price :
+      sortBy === 'mais vendidos' ? b.soldUnits - a.soldUnits :
+      sortBy === 'avaliação' ? b.rating - a.rating : 0);
 
   const toggleProduct = (id: string) => {
     setSelectedProducts(prev => {
@@ -104,6 +116,54 @@ export function MarketingStudio() {
         </div>
       </div>
 
+      {/* Navigation */}
+      <div className="flex items-center justify-between">
+        <button
+          onClick={() => setStep(s => Math.max(1, s - 1))}
+          disabled={step === 1}
+          className="flex items-center gap-1.5 px-4 py-2 rounded-lg border border-border text-muted-foreground hover:text-foreground hover:bg-secondary/60 transition-colors disabled:opacity-40"
+          style={{ fontSize: '0.85rem', fontWeight: 500 }}
+        >
+          <ChevronLeft className="w-4 h-4" /> Voltar
+        </button>
+
+        {step < 4 ? (
+          <button
+            onClick={() => setStep(s => s + 1)}
+            disabled={step === 1 && selectedProducts.size === 0}
+            className="flex items-center gap-1.5 px-5 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors disabled:opacity-40"
+            style={{ fontSize: '0.85rem', fontWeight: 600 }}
+          >
+            Continuar <ChevronRight className="w-4 h-4" />
+          </button>
+        ) : step === 4 ? (
+          <button
+            onClick={handleGenerate}
+            disabled={generating || !prompt}
+            className="flex items-center gap-1.5 px-6 py-2 rounded-lg text-white hover:opacity-90 transition-all disabled:opacity-60"
+            style={{ background: 'linear-gradient(135deg, oklch(0.55 0.22 285), oklch(0.6 0.22 262))', fontWeight: 700, fontSize: '0.9rem' }}
+          >
+            {generating ? (
+              <>
+                <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                Gerando...
+              </>
+            ) : (
+              <>
+                <Sparkles className="w-4 h-4" /> Gerar com IA
+              </>
+            )}
+          </button>
+        ) : (
+          <button
+            className="flex items-center gap-1.5 px-5 py-2 rounded-lg border border-border text-foreground hover:bg-secondary/60 transition-colors"
+            style={{ fontSize: '0.85rem', fontWeight: 500 }}
+          >
+            <Share2 className="w-4 h-4" /> Compartilhar
+          </button>
+        )}
+      </div>
+
       {/* Step Content */}
       <div className="bg-card border border-border rounded-xl p-5">
         {/* Step 1: Products */}
@@ -116,9 +176,71 @@ export function MarketingStudio() {
               </div>
               <span className="text-muted-foreground" style={{ fontSize: '0.78rem' }}>{selectedProducts.size}/4 selecionados</span>
             </div>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              {products.map(p => {
+            <div className="flex items-center gap-3 flex-wrap mb-4">
+              <div className="relative flex-1 min-w-[200px]">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                <input
+                  type="text"
+                  placeholder="Buscar produto, referência, linha..."
+                  value={search}
+                  onChange={e => setSearch(e.target.value)}
+                  className="w-full pl-9 pr-9 py-2.5 rounded-lg border border-border bg-card text-foreground placeholder-muted-foreground outline-none focus:border-primary focus:ring-1 focus:ring-primary"
+                  style={{ fontSize: '0.85rem' }}
+                />
+                {search && (
+                  <button onClick={() => setSearch('')} aria-label="Limpar busca" className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground">
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                )}
+              </div>
+              <select
+                value={sortBy}
+                onChange={e => setSortBy(e.target.value)}
+                className="px-3 py-2.5 rounded-lg border border-border bg-card text-foreground outline-none focus:border-primary"
+                style={{ fontSize: '0.83rem' }}
+              >
+                {['relevância', 'mais vendidos', 'avaliação', 'preço ↑', 'preço ↓'].map(o => (
+                  <option key={o} value={o}>{o}</option>
+                ))}
+              </select>
+              <div className="flex items-center border border-border rounded-lg overflow-hidden">
+                <button onClick={() => setViewMode('grid')} aria-label="Grade"
+                  className={`p-2.5 transition-colors ${viewMode === 'grid' ? 'bg-primary text-primary-foreground' : 'bg-card text-muted-foreground hover:text-foreground'}`}>
+                  <Grid3X3 className="w-4 h-4" />
+                </button>
+                <button onClick={() => setViewMode('list')} aria-label="Lista"
+                  className={`p-2.5 transition-colors ${viewMode === 'list' ? 'bg-primary text-primary-foreground' : 'bg-card text-muted-foreground hover:text-foreground'}`}>
+                  <List className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+            {visibleProducts.length === 0 && (
+              <p className="text-muted-foreground text-center py-8" style={{ fontSize: '0.85rem' }}>Nenhum produto encontrado.</p>
+            )}
+            <div className={viewMode === 'grid' ? 'grid grid-cols-2 sm:grid-cols-4 gap-3' : 'space-y-2'}>
+              {visibleProducts.map(p => {
                 const isSelected = selectedProducts.has(p.id);
+                if (viewMode === 'list') {
+                  return (
+                    <button
+                      key={p.id}
+                      onClick={() => toggleProduct(p.id)}
+                      className={`w-full flex items-center gap-3 rounded-xl border p-2.5 text-left transition-all ${isSelected ? 'border-primary bg-primary/10' : 'border-border hover:border-border/60 bg-secondary/20'}`}
+                    >
+                      <div className="relative w-16 h-12 rounded-lg overflow-hidden bg-white flex-shrink-0">
+                        <img src={p.image} alt={p.name} className="w-full h-full object-contain" />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-muted-foreground truncate" style={{ fontSize: '0.68rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{p.line} · {p.reference}</p>
+                        <p className="text-foreground truncate" style={{ fontSize: '0.8rem', fontWeight: 500 }}>{p.name}</p>
+                      </div>
+                      <p className="text-primary mono" style={{ fontSize: '0.8rem', fontWeight: 600 }}>{formatCurrency(p.price)}</p>
+                      <span className={`w-5 h-5 rounded-full border flex items-center justify-center flex-shrink-0 ${isSelected ? 'bg-primary border-primary text-primary-foreground' : 'border-border'}`}>
+                        {isSelected && <Check className="w-3 h-3" />}
+                      </span>
+                    </button>
+                  );
+                }
                 return (
                   <button
                     key={p.id}
@@ -277,54 +399,6 @@ export function MarketingStudio() {
               </div>
             </div>
           </div>
-        )}
-      </div>
-
-      {/* Navigation */}
-      <div className="flex items-center justify-between">
-        <button
-          onClick={() => setStep(s => Math.max(1, s - 1))}
-          disabled={step === 1}
-          className="flex items-center gap-1.5 px-4 py-2 rounded-lg border border-border text-muted-foreground hover:text-foreground hover:bg-secondary/60 transition-colors disabled:opacity-40"
-          style={{ fontSize: '0.85rem', fontWeight: 500 }}
-        >
-          <ChevronLeft className="w-4 h-4" /> Voltar
-        </button>
-
-        {step < 4 ? (
-          <button
-            onClick={() => setStep(s => s + 1)}
-            disabled={step === 1 && selectedProducts.size === 0}
-            className="flex items-center gap-1.5 px-5 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors disabled:opacity-40"
-            style={{ fontSize: '0.85rem', fontWeight: 600 }}
-          >
-            Continuar <ChevronRight className="w-4 h-4" />
-          </button>
-        ) : step === 4 ? (
-          <button
-            onClick={handleGenerate}
-            disabled={generating || !prompt}
-            className="flex items-center gap-1.5 px-6 py-2 rounded-lg text-white hover:opacity-90 transition-all disabled:opacity-60"
-            style={{ background: 'linear-gradient(135deg, oklch(0.55 0.22 285), oklch(0.6 0.22 262))', fontWeight: 700, fontSize: '0.9rem' }}
-          >
-            {generating ? (
-              <>
-                <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                Gerando...
-              </>
-            ) : (
-              <>
-                <Sparkles className="w-4 h-4" /> Gerar com IA
-              </>
-            )}
-          </button>
-        ) : (
-          <button
-            className="flex items-center gap-1.5 px-5 py-2 rounded-lg border border-border text-foreground hover:bg-secondary/60 transition-colors"
-            style={{ fontSize: '0.85rem', fontWeight: 500 }}
-          >
-            <Share2 className="w-4 h-4" /> Compartilhar
-          </button>
         )}
       </div>
     </div>
