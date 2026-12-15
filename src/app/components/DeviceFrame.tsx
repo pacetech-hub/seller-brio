@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 
-// Resolução de um iPad em retrato (768 x 1024): ativa as regras responsivas de tablet (md).
-const DEVICE_WIDTH = 768;
-const DEVICE_HEIGHT = 1024;
+// iPad mini em retrato (744 x 1133): abaixo do breakpoint md, então o menu mostra só os ícones.
+const DEVICE_WIDTH = 744;
+const DEVICE_HEIGHT = 1133;
 const MARGIN = 32;
 
 /**
