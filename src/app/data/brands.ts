@@ -36,6 +36,8 @@ export interface Brand {
   primary: string;
   primaryForeground: string;
   banners: Banner[];
+  /** Estilos exibidos nas bolinhas (rótulo + categoria dos produtos). Se ausente, usa as categorias dos produtos. */
+  styles?: { label: string; category: string }[];
 }
 
 export const brands: Brand[] = [
@@ -56,6 +58,14 @@ export const brands: Brand[] = [
   {
     id: "moleca", name: "Moleca", line: "Moleca", logo: molecaLogo,
     tagline: "Atitude e cor para o dia a dia",
+    styles: [
+      { label: "Botas", category: "Botas" },
+      { label: "Casual", category: "Casual" },
+      { label: "Clog", category: "Clog" },
+      { label: "Flats", category: "Flats" },
+      { label: "Sandálias", category: "Sandália" },
+      { label: "Sapatilhas", category: "Sapatilha" },
+    ],
     primary: "#d22d76", primaryForeground: "oklch(1 0 0)",
     banners: [
       { src: bannerMoleca, alt: "Moleca & Ana Castela", position: "50% 22%", heroPosition: "50% 25%" },

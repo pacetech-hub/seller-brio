@@ -47,8 +47,14 @@ export function BrandHome({ profile, brandId, cartCount, onSelectBrand, onEnter,
   const categories = useMemo(() => {
     const seen = new Map<string, Product>();
     brandProducts.forEach((p) => seen.has(p.category) || seen.set(p.category, p));
-    return [...seen.entries()];
-  }, [brandProducts]);
+    if (brand.styles) {
+      return brand.styles.flatMap((s) => {
+        const sample = seen.get(s.category);
+        return sample ? [{ label: s.label, category: s.category, sample }] : [];
+      });
+    }
+    return [...seen.entries()].map(([category, sample]) => ({ label: category, category, sample }));
+  }, [brandProducts, brand]);
   const bestSellers = useMemo(
     () => [...brandProducts].sort((a, b) => b.soldUnits - a.soldUnits).slice(0, 10),
     [brandProducts],
@@ -140,13 +146,13 @@ export function BrandHome({ profile, brandId, cartCount, onSelectBrand, onEnter,
 
       {/* Categorias */}
       <DragScroll className="flex gap-5 md:gap-8 px-5 md:px-8 pt-6 pb-3">
-        {categories.map(([category, sample]) => (
+        {categories.map(({ label, category, sample }) => (
           <button key={category} onClick={() => onEnter("catalog", { category })} className="shrink-0 snap-start w-24 flex flex-col items-center gap-2 group">
             <span className="w-24 h-24 rounded-full bg-white overflow-hidden flex items-center justify-center border-[3px] border-primary group-hover:scale-105 transition-transform">
-              <img src={sample.image} alt={category} className="w-full h-full object-contain p-2" />
+              <img src={sample.image} alt={label} className="w-full h-full object-contain p-2" />
             </span>
             <span className="text-muted-foreground uppercase text-center" style={{ fontSize: "0.72rem", letterSpacing: "0.06em" }}>
-              {category}
+              {label}
             </span>
           </button>
         ))}
