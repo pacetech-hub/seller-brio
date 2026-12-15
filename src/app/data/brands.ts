@@ -8,6 +8,8 @@ import bannerMoleca from "../../assets/beira-rio/banner-moleca.webp";
 import bannerMolecaChapeu from "../../assets/beira-rio/banner-moleca-chapeu.webp";
 import bannerMolecaFranja from "../../assets/beira-rio/banner-moleca-franja.webp";
 import bannerMolecaAna from "../../assets/beira-rio/banner-moleca-ana-castela.webp";
+import bannerVizzanoCampanha from "../../assets/beira-rio/banner-vizzano-campanha.webp";
+import bannerBeiraRio from "../../assets/beira-rio/banner-beira-rio-campanha.webp";
 import bannerVizzanoBolsa from "../../assets/beira-rio/banner-vizzano-bolsa.webp";
 import bannerVizzanoSandalia from "../../assets/beira-rio/banner-vizzano-sandalia.webp";
 import { products } from "./mockData";
@@ -44,7 +46,8 @@ export const brands: Brand[] = [
   {
     id: "beira-rio", name: "Beira Rio", line: "Beira Rio", logo: beiraRioLogo,
     tagline: "Conforto e estilo para todos os momentos",
-    primary: "oklch(0.64 0.17 52)", primaryForeground: "oklch(1 0 0)", banners: [],
+    primary: "#f28c1c", primaryForeground: "#ffffff",
+    banners: [{ src: bannerBeiraRio, alt: "Beira Rio", position: "50% 30%", heroPosition: "50% 25%" }],
   },
   {
     id: "vizzano", name: "Vizzano", line: "Vizzano",
@@ -59,6 +62,7 @@ export const brands: Brand[] = [
     ],
     primary: "oklch(0.22 0.01 80)", primaryForeground: "oklch(1 0 0)",
     banners: [
+      { src: bannerVizzanoCampanha, alt: "Vizzano — campanha", position: "50% 20%", heroPosition: "50% 14%" },
       { src: bannerVizzanoBolsa, alt: "Vizzano", position: "50% 3%", heroPosition: "45% 10%" },
       { src: bannerVizzanoSandalia, alt: "Vizzano — sandália dourada", position: "50% 55%" },
     ],
@@ -114,7 +118,7 @@ export const defaultTheme = { primary: "oklch(0.45 0.15 25)", primaryForeground:
 export const brandAccess: Record<ProfileId, string[]> = {
   admin: brands.map((b) => b.id),
   lojista: brands.map((b) => b.id),
-  rep: ["moleca", "molekinha", "vizzano"],
+  rep: ["moleca", "beira-rio", "vizzano"],
 };
 
 export const getBrand = (id: string | null | undefined) => brands.find((b) => b.id === id);
