@@ -74,7 +74,7 @@ export const brands: Brand[] = [
       { label: "Tamancos", category: "Tamanco" },
       { label: "Botas", category: "Botas" },
     ],
-   primary: "#d22d76", primaryForeground: "oklch(1 0 0)",
+   primary: "#e72278", primaryForeground: "#f3eb4f",
     banners: [
       { src: bannerMoleca, alt: "Moleca & Ana Castela", position: "50% 22%", heroPosition: "50% 10%" },
       { src: bannerMolecaAna, alt: "Moleca — Ana Castela", position: "50% 20%" },

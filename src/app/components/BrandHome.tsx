@@ -103,7 +103,7 @@ export function BrandHome({ profile, brandId, cartCount, onSelectBrand, onEnter,
           className="absolute top-0 inset-x-0 z-10 h-14 px-3 md:px-5 flex items-center gap-2"
           style={{ background: "color-mix(in oklch, var(--primary) 82%, transparent)", backdropFilter: "blur(6px)" }}
         >
-          <button onClick={() => setMenuOpen(true)} className="p-2 rounded-lg text-white hover:bg-white/15" aria-label="Menu">
+          <button onClick={() => setMenuOpen(true)} className="p-2 rounded-lg text-primary-foreground hover:bg-primary-foreground/15" aria-label="Menu">
             <Menu className="w-5 h-5" />
           </button>
 
@@ -114,7 +114,7 @@ export function BrandHome({ profile, brandId, cartCount, onSelectBrand, onEnter,
                 <button
                   key={b.id}
                   onClick={() => onSelectBrand(b.id)}
-                  className={`shrink-0 px-4 py-1.5 border transition-colors uppercase ${active ? "border-white text-white" : "border-transparent text-white/80 hover:text-white"}`}
+                  className={`shrink-0 px-4 py-1.5 border transition-colors uppercase ${active ? "border-primary-foreground text-primary-foreground" : "border-transparent text-primary-foreground/80 hover:text-primary-foreground"}`}
                   style={{ fontSize: "0.72rem", letterSpacing: "0.06em", fontWeight: 500 }}
                 >
                   {b.name}
@@ -124,7 +124,7 @@ export function BrandHome({ profile, brandId, cartCount, onSelectBrand, onEnter,
             {list.length > 1 && (
               <button
                 onClick={() => onSelectBrand(ALL_BRANDS)}
-                className="shrink-0 px-4 py-1.5 border border-transparent text-white/80 hover:text-white uppercase inline-flex items-center gap-1.5"
+                className="shrink-0 px-4 py-1.5 border border-transparent text-primary-foreground/80 hover:text-primary-foreground uppercase inline-flex items-center gap-1.5"
                 style={{ fontSize: "0.72rem", letterSpacing: "0.06em", fontWeight: 500 }}
                 title="Ver todas as marcas juntas"
               >
@@ -133,10 +133,10 @@ export function BrandHome({ profile, brandId, cartCount, onSelectBrand, onEnter,
             )}
           </nav>
 
-          <button onClick={() => onEnter("carts")} className="relative p-2 rounded-lg text-white hover:bg-white/15" aria-label="Carrinhos">
+          <button onClick={() => onEnter("carts")} className="relative p-2 rounded-lg text-primary-foreground hover:bg-primary-foreground/15" aria-label="Carrinhos">
             <ShoppingBasket className="w-5 h-5" />
             {cartCount > 0 && (
-              <span className="absolute top-0.5 right-0 w-4 h-4 rounded-full bg-white text-primary flex items-center justify-center" style={{ fontSize: "0.6rem", fontWeight: 700 }}>
+              <span className="absolute top-0.5 right-0 w-4 h-4 rounded-full bg-primary-foreground text-primary flex items-center justify-center" style={{ fontSize: "0.6rem", fontWeight: 700 }}>
                 {cartCount}
               </span>
             )}
@@ -187,7 +187,7 @@ export function BrandHome({ profile, brandId, cartCount, onSelectBrand, onEnter,
               <p className="opacity-70" style={{ fontSize: "0.65rem" }}>{p.reference}</p>
               <p
                 className="leading-none mt-3"
-                style={{ fontSize: "3.6rem", fontWeight: 700, color: "color-mix(in oklch, var(--primary) 55%, white)" }}
+                style={{ fontSize: "3.6rem", fontWeight: 700, color: "color-mix(in srgb, var(--primary-foreground) 45%, transparent)" }}
               >
                 {String(i + 1).padStart(2, "0")}
               </p>
