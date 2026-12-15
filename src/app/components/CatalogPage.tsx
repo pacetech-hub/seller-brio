@@ -83,7 +83,7 @@ function GradeCompact({ product, onAdd, onClose }: {
     <div className="px-3 pb-3 pt-2 border-t border-border bg-secondary/30">
       <div className="flex items-center justify-between mb-2">
         <p className="text-foreground" style={{ fontSize: '0.72rem', fontWeight: 600, letterSpacing: '0.04em', textTransform: 'uppercase' }}>
-          Compra rápida — Grade
+          Grade
         </p>
         {onClose && (
           <button onClick={onClose} className="text-muted-foreground hover:text-foreground p-0.5">
@@ -148,7 +148,7 @@ function GradeInline({ product, onAdd, onClose }: {
     <div className="px-3 pb-3 pt-2 border-t border-border bg-secondary/30">
       <div className="flex items-center justify-between mb-2">
         <p className="text-foreground" style={{ fontSize: '0.72rem', fontWeight: 600, letterSpacing: '0.04em', textTransform: 'uppercase' }}>
-          Compra rápida — Grade
+          Grade
         </p>
         {onClose && (
           <button onClick={onClose} className="text-muted-foreground hover:text-foreground p-0.5">
@@ -275,7 +275,7 @@ function ProductCard({ product, onOrder, onQuickBuy, onOpenDetail, onToggleFav, 
                 className="px-4 py-1.5 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors disabled:opacity-40 flex items-center gap-1.5"
                 style={{ fontSize: '0.78rem', fontWeight: 600 }}
               >
-                <Zap className="w-3.5 h-3.5" /> Compra rápida
+                <Zap className="w-3.5 h-3.5" /> Grade
               </button>
             </div>
           </div>
@@ -342,8 +342,8 @@ function ProductCard({ product, onOrder, onQuickBuy, onOpenDetail, onToggleFav, 
         </div>
         <button
           type="button"
-          aria-label="Compra rápida"
-          title="Compra rápida"
+          aria-label="Grade"
+          title="Grade"
           disabled={product.availability === 'esgotado'}
           onClick={(e) => { e.stopPropagation(); onQuickBuy(); }}
           className="absolute right-3 bottom-3 w-10 h-10 rounded-full bg-primary text-primary-foreground shadow-lg flex items-center justify-center hover:bg-primary/90 transition-colors disabled:opacity-40 disabled:pointer-events-none"
