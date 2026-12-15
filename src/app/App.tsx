@@ -11,6 +11,7 @@ import { CatalogPage } from "./components/CatalogPage";
 import { OrderGrade } from "./components/OrderGrade";
 import { CartPage } from "./components/CartPage";
 import { CartsListPage, mockCarts, type CartContext, type CartCreator } from "./components/CartsListPage";
+import { SyncPage } from "./components/SyncPage";
 import { ClientAnalysisPage } from "./components/ClientAnalysisPage";
 import { OrderHistory } from "./components/OrderHistory";
 import { LojistaHistoryDashboard } from "./components/LojistaHistoryDashboard";
@@ -42,6 +43,7 @@ const viewTitles: Record<View, { title: string; subtitle?: string }> = {
   profile: { title: 'Meu Perfil', subtitle: 'Seus dados, preferências e acesso' },
   stock: { title: 'Meu Estoque', subtitle: 'Cadastre ou integre seu estoque da marca' },
   'industry-stock': { title: 'Estoque', subtitle: 'Estoque industrial e por cliente — somente visualização' },
+  sync: { title: 'Sincronização', subtitle: 'Carga inicial e devoluções do app para o sistema' },
   'client-analysis': { title: 'Analisar Dados', subtitle: 'Compras, limite, exposição e pontualidade do cliente' },
   permissions: { title: 'Permissões de Acesso', subtitle: 'Controle o que os usuários vinculados à sua conta podem acessar' },
 };
@@ -260,6 +262,8 @@ export default function App() {
         return <AdminPage />;
       case 'clients':
         return <ClientsPage onNavigate={navigate} selectedClient={selectedClient} setSelectedClient={setSelectedClient} />;
+      case 'sync':
+        return <SyncPage />;
       case 'client-analysis':
         return <ClientAnalysisPage onNavigate={navigate} selectedClient={selectedClient} profile={profile} />;
       case 'profile':

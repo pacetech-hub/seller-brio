@@ -4,7 +4,7 @@ import {
   LayoutDashboard, Package2, ShoppingBag, ShoppingBasket, Clock,
   Sparkles, BarChart3, Settings, Users, Store, ChevronDown, ChevronRight,
   Bell, Search, Menu, X, Building2, LogOut, ChevronLeft,
-  UserCheck, Tag, Shield, Boxes,
+  UserCheck, Tag, Shield, Boxes, RefreshCw,
 } from "lucide-react";
 import type { Client } from "../data/mockData";
 import brandLogo from "../../assets/brand-logo.png";
@@ -12,7 +12,7 @@ import brandLogo from "../../assets/brand-logo.png";
 export type View =
   | 'dashboard' | 'catalog' | 'order-grade' | 'cart' | 'carts' | 'history'
   | 'marketing' | 'sellout' | 'admin' | 'clients' | 'profile' | 'stock'
-  | 'industry-stock' | 'permissions' | 'client-analysis';
+  | 'industry-stock' | 'permissions' | 'client-analysis' | 'sync';
 
 type Profile = 'admin' | 'rep' | 'lojista';
 
@@ -273,6 +273,7 @@ export function TopBar({ title, subtitle, profile, currentView, notifications = 
       : profile === 'rep'
       ? [
           { icon: Clock, label: 'Pedidos', view: 'history' },
+          { icon: RefreshCw, label: 'Sincronização', view: 'sync' },
           { icon: Users, label: 'Meu Perfil', view: 'profile' },
           { icon: LogOut, label: 'Sair', action: onLogout },
         ]
