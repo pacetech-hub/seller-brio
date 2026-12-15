@@ -5,7 +5,7 @@ import {
   X, Package2, Eye, Zap, Check, Plus, Store, UserCheck,
 } from "lucide-react";
 import { products, Product, formatCurrency, Client } from "../data/mockData";
-import bannerBeiraRio from "../../assets/beira-rio/banner-beira-rio.webp";
+import bannerMoleca from "../../assets/beira-rio/banner-moleca.webp";
 import { BannerCarousel } from "./BannerCarousel";
 
 import type { CartContext, CartCreator } from "./CartsListPage";
@@ -540,7 +540,7 @@ export function CatalogPage({ onNavigate, externalFilters, onExternalFiltersChan
       {/* Promo Banner */}
       <BannerCarousel
         banners={[
-          { src: bannerBeiraRio, alt: "Beira Rio" },
+          { src: bannerMoleca, alt: "Moleca & Ana Castela", position: "50% 8%" },
         ]}
       />
 

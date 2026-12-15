@@ -4,6 +4,8 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 export interface Banner {
   src: string;
   alt: string;
+  /** object-position do recorte (ex.: "right center"). */
+  position?: string;
 }
 
 interface BannerCarouselProps {
@@ -27,13 +29,13 @@ export function BannerCarousel({ banners, interval = 5000 }: BannerCarouselProps
 
   return (
     <div
-      className="relative rounded-2xl overflow-hidden border border-border shadow-sm group"
+      className="relative rounded-2xl overflow-hidden border border-border shadow-sm group aspect-[3/1]"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       aria-roledescription="carrossel"
     >
       <div
-        className="flex transition-transform duration-500 ease-out"
+        className="flex h-full transition-transform duration-500 ease-out"
         style={{ transform: `translateX(-${current * 100}%)` }}
       >
         {banners.map((b, i) => (
@@ -41,7 +43,8 @@ export function BannerCarousel({ banners, interval = 5000 }: BannerCarouselProps
             key={b.src}
             src={b.src}
             alt={b.alt}
-            className="w-full h-auto shrink-0 object-cover"
+            className="w-full h-full shrink-0 object-cover"
+            style={{ objectPosition: b.position ?? "center" }}
             aria-hidden={i !== current}
           />
         ))}
