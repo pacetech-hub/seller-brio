@@ -4,6 +4,7 @@ import brandLogo from "../../assets/brand-logo.png";
 import { ALL_BRANDS, allowedBrands, getBrand, type ProfileId } from "../data/brands";
 import { formatCurrency, products, type Product } from "../data/mockData";
 import type { View } from "./Sidebar";
+import { DragScroll } from "./DragScroll";
 
 interface BrandHomeProps {
   profile: ProfileId;
@@ -100,7 +101,7 @@ export function BrandHome({ profile, brandId, cartCount, onSelectBrand, onEnter,
             <Menu className="w-5 h-5" />
           </button>
 
-          <nav className="flex-1 min-w-0 flex items-center justify-start md:justify-center gap-1 overflow-x-auto [scrollbar-width:none]">
+          <nav className="flex-1 min-w-0 flex items-center justify-start md:justify-center gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {list.map((b) => {
               const active = b.id === brand.id;
               return (
@@ -138,7 +139,7 @@ export function BrandHome({ profile, brandId, cartCount, onSelectBrand, onEnter,
       </div>
 
       {/* Categorias */}
-      <div className="flex gap-5 md:gap-8 overflow-x-auto px-5 md:px-8 pt-6 pb-3 [scrollbar-width:thin] snap-x snap-proximity">
+      <DragScroll className="flex gap-5 md:gap-8 px-5 md:px-8 pt-6 pb-3">
         {categories.map(([category, sample]) => (
           <button key={category} onClick={() => onEnter("catalog", { category })} className="shrink-0 snap-start w-24 flex flex-col items-center gap-2 group">
             <span className="w-24 h-24 rounded-full bg-white overflow-hidden flex items-center justify-center border-[3px] border-primary group-hover:scale-105 transition-transform">
@@ -149,11 +150,11 @@ export function BrandHome({ profile, brandId, cartCount, onSelectBrand, onEnter,
             </span>
           </button>
         ))}
-      </div>
+      </DragScroll>
 
       {/* Lançamentos */}
       <p className={sectionTitle} style={sectionTitleStyle}>Lançamentos</p>
-      <div className="flex gap-3 overflow-x-auto px-5 md:px-8 pb-3 [scrollbar-width:thin] snap-x snap-proximity">
+      <DragScroll className="flex gap-3 px-5 md:px-8 pb-3">
         {brand.banners.map((b, i) => (
           <button key={i} onClick={() => onEnter("catalog")} className="shrink-0 snap-start w-[85%] md:w-[46%] aspect-[3/1] overflow-hidden rounded-sm">
             <img src={b.src} alt={b.alt} className="w-full h-full object-cover" style={{ objectPosition: b.position ?? "center" }} />
@@ -174,11 +175,11 @@ export function BrandHome({ profile, brandId, cartCount, onSelectBrand, onEnter,
             <img src={p.image} alt="" className="h-full w-auto max-w-[45%] object-contain py-3" />
           </button>
         ))}
-      </div>
+      </DragScroll>
 
       {/* Mais vendidos */}
       <p className={sectionTitle} style={sectionTitleStyle}>Mais vendidos</p>
-      <div className="flex gap-3 overflow-x-auto px-5 md:px-8 pb-12 [scrollbar-width:thin] snap-x snap-proximity">
+      <DragScroll className="flex gap-3 px-5 md:px-8 pb-12">
         {bestSellers.map((p, i) => (
           <button
             key={p.id}
@@ -200,7 +201,7 @@ export function BrandHome({ profile, brandId, cartCount, onSelectBrand, onEnter,
             </div>
           </button>
         ))}
-      </div>
+      </DragScroll>
 
       {/* Menu lateral (hambúrguer) */}
       {menuOpen && (
