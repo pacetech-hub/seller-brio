@@ -3,11 +3,12 @@ import { toast } from "sonner";
 import {
   Search, Filter, Grid3X3, List, Heart, Star, ShoppingCart,
   X, Package2, Zap, Check, Plus, Store, UserCheck, ScanSearch, Loader2,
+  MoreHorizontal, Share2, Footprints, Droplets, ShoppingBag,
 } from "lucide-react";
 import { products, Product, formatCurrency, Client } from "../data/mockData";
 import { ImageSearchDialog } from "./ImageSearchDialog";
 import { defaultFilters } from "./LojistaFiltersSidebar";
-import { matchAttrs as matchAttrsFn } from "../data/filterAttributes";
+import { matchAttrs as matchAttrsFn, getAttr, type AttrKey } from "../data/filterAttributes";
 import { signatureOf, similarity, type Signature } from "../lib/imageSearch";
 
 import type { CartContext, CartCreator } from "./CartsListPage";
@@ -363,74 +364,230 @@ function ProductCard({ product, onOrder, onQuickBuy, onOpenDetail, onToggleFav, 
 }
 
 
-function ProductDetailModal({ product, onClose, onAddGrade, onToggleFav, isFavorite }: {
-  product: Product; onClose: () => void; onAddGrade: (qtys: Record<string, number>) => void;
-  onToggleFav: () => void; isFavorite: boolean;
-}) {
-  const [activeImg, setActiveImg] = useState(0);
-  const images = product.images?.length ? product.images : [product.image];
+const colorDot: Record<string, string> = {
+  Preto: '#111', Branco: '#fff', Azul: '#2563eb', Navy: '#1e3a8a', Vermelho: '#dc2626',
+  Marrom: '#7c4a2a', Denim: '#3b6ea5', Cinza: '#6b7280', Verde: '#16a34a',
+  Amarelo: '#facc15', Rosa: '#ec4899', Bege: '#d6c2a3',
+};
+
+const dotOf = (c: string) => colorDot[Object.keys(colorDot).find(k => c.toLowerCase().startsWith(k.toLowerCase())) ?? ''] || '#94a3b8';
+
+function fakeEan(p: Product) {
+  let h = 7;
+  for (const ch of p.id + p.reference) h = (h * 31 + ch.charCodeAt(0)) % 1000000007;
+  return '7909' + String(h).padStart(9, '0').slice(0, 9);
+}
+
+function Spec({ label, value }: { label: string; value: string }) {
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70" onClick={onClose}>
-      <div className="bg-card border border-border rounded-2xl w-full max-w-4xl max-h-[90vh] overflow-hidden shadow-2xl flex flex-col" onClick={e => e.stopPropagation()}>
-        <div className="flex items-center justify-between px-5 py-3 border-b border-border">
-          <p className="text-muted-foreground" style={{ fontSize: '0.72rem', fontWeight: 500, letterSpacing: '0.06em', textTransform: 'uppercase' }}>{product.line} · {product.reference}</p>
-          <button onClick={onClose} className="text-muted-foreground hover:text-foreground p-1"><X className="w-4 h-4" /></button>
+    <div className="border-b border-border pb-2">
+      <p className="text-muted-foreground uppercase" style={{ fontSize: '0.6rem', letterSpacing: '0.04em' }}>{label}</p>
+      <p className="text-foreground mt-0.5" style={{ fontSize: '0.8rem' }}>{value || '-'}</p>
+    </div>
+  );
+}
+
+function ProductDetailModal({ product, scoped, favoriteIds, onClose, onAddGrade, onToggleFav }: {
+  product: Product; scoped: Product[]; favoriteIds: Set<string>; onClose: () => void;
+  onAddGrade: (p: Product, qtys: Record<string, number>) => void;
+  onToggleFav: (p: Product) => void;
+}) {
+  const [cur, setCur] = useState(product);
+  const [activeImg, setActiveImg] = useState(0);
+  const [color, setColor] = useState(product.colors[0]);
+  const [moreInfo, setMoreInfo] = useState(false);
+  const [listOpen, setListOpen] = useState(false);
+  const [listSearch, setListSearch] = useState('');
+  const [gradeFor, setGradeFor] = useState<Product | null>(null);
+
+  const goTo = (p: Product) => { setCur(p); setActiveImg(0); setColor(p.colors[0]); setMoreInfo(false); setListOpen(false); };
+  const images = cur.images?.length ? cur.images : [cur.image];
+  const isFav = favoriteIds.has(cur.id);
+  const related = scoped
+    .filter(p => p.id !== cur.id && p.category === cur.category)
+    .sort((a, b) => (a.line === cur.line ? -1 : 0) - (b.line === cur.line ? -1 : 0) || b.soldUnits - a.soldUnits);
+  const ranking = related.slice(0, 3);
+  const listItems = [cur, ...related].slice(0, 12).filter(p =>
+    `${p.reference} ${p.name} ${p.line}`.toLowerCase().includes(listSearch.toLowerCase()));
+  const attr = (k: AttrKey) => getAttr(cur, k).join(', ');
+  const sizes = Object.keys(cur.grades).map(Number).sort((a, b) => a - b);
+  const isLaunch = getAttr(cur, 'lancamento').includes('Lançamento do mês');
+  const isTop = cur.soldUnits > 900;
+  const sku = `${cur.reference} · ${cur.line}`;
+
+  return (
+    <div className="fixed inset-0 z-50 flex justify-center bg-black/70" onClick={onClose}>
+      <div className="relative bg-secondary/40 w-full max-w-3xl h-full flex flex-col overflow-hidden" style={{ background: 'var(--background)' }} onClick={e => e.stopPropagation()}>
+        <div className="flex items-center justify-between px-4 h-12 border-b border-border bg-card flex-shrink-0">
+          <button onClick={onClose} className="text-primary p-1 -ml-1" aria-label="Fechar"><X className="w-5 h-5" /></button>
+          <p className="text-foreground" style={{ fontSize: '0.85rem', fontWeight: 600 }}>{cur.line}</p>
+          <button onClick={() => setListOpen(true)} className="text-primary p-1" aria-label="Produtos relacionados"><MoreHorizontal className="w-5 h-5" /></button>
         </div>
-        <div className="flex-1 overflow-y-auto grid grid-cols-1 md:grid-cols-2 gap-0">
-          <div className="bg-gray-50 p-4 flex flex-col gap-3">
-            <div className="relative w-full pt-[90%] bg-white rounded-xl overflow-hidden">
-              <img src={images[activeImg]} alt={product.name} className="absolute inset-0 w-full h-full object-contain p-4" />
+
+        <div className="flex-1 overflow-y-auto p-3 space-y-3">
+          <div className="grid grid-cols-[1fr_120px] gap-3">
+            {/* Galeria */}
+            <div className="relative bg-white rounded-lg border border-border aspect-[4/3] overflow-hidden">
+              <img src={images[activeImg]} alt={cur.name} className="absolute inset-0 w-full h-full object-contain p-6" />
+              <div className="absolute top-3 right-3 flex flex-col items-end gap-1.5">
+                {isLaunch && <span className="px-2 py-0.5 rounded bg-sky-50 text-sky-900 flex items-center gap-1.5" style={{ fontSize: '0.58rem', fontWeight: 600 }}><span className="w-1.5 h-1.5 rounded-full bg-amber-400" />LANÇAMENTO</span>}
+                {isTop && <span className="px-2 py-0.5 rounded bg-sky-50 text-sky-900" style={{ fontSize: '0.58rem', fontWeight: 600 }}>MAIS VENDIDOS</span>}
+                <span className="w-8 h-8 rounded-full bg-primary text-primary-foreground flex items-center justify-center"><Footprints className="w-4 h-4" /></span>
+                <span className="w-8 h-8 rounded-full bg-primary text-primary-foreground flex items-center justify-center"><Droplets className="w-4 h-4" /></span>
+              </div>
+              {images.length > 1 && (
+                <div className="absolute bottom-2 inset-x-0 flex justify-center gap-1.5">
+                  {images.map((_, i) => (
+                    <button key={i} onClick={() => setActiveImg(i)} className={`w-1.5 h-1.5 rounded-full ${i === activeImg ? 'bg-foreground/70' : 'bg-foreground/20'}`} aria-label={`Imagem ${i + 1}`} />
+                  ))}
+                </div>
+              )}
             </div>
-            <div className="flex gap-2">
-              {images.map((img, i) => (
-                <button key={i} onClick={() => setActiveImg(i)} className={`w-16 h-16 rounded-lg overflow-hidden border-2 transition-colors ${activeImg === i ? 'border-primary' : 'border-transparent'}`}>
-                  <img src={img} alt="" className="w-full h-full object-cover bg-white" />
+
+            {/* Ranking */}
+            <div className="bg-card rounded-lg border border-border p-2.5 flex flex-col">
+              <p className="text-foreground" style={{ fontSize: '0.8rem', fontWeight: 600 }}>Ranking</p>
+              <div className="flex-1 space-y-2 mt-1.5">
+                {ranking.map(p => (
+                  <button key={p.id} onClick={() => goTo(p)} className="block w-full text-center">
+                    <img src={p.image} alt={p.name} className="w-full h-12 object-contain" />
+                    <span className="block text-muted-foreground truncate" style={{ fontSize: '0.5rem' }}>{p.reference}</span>
+                  </button>
+                ))}
+              </div>
+              <button onClick={() => setListOpen(true)} className="mt-2 text-primary underline underline-offset-2 text-left" style={{ fontSize: '0.62rem', fontWeight: 600, letterSpacing: '0.03em' }}>MAIS DETALHES</button>
+            </div>
+          </div>
+
+          {/* Informações + preço */}
+          <div className="bg-card rounded-lg border border-border p-4">
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <p className="text-foreground" style={{ fontSize: '0.72rem' }}>{cur.reference}</p>
+                <p className="text-muted-foreground" style={{ fontSize: '0.72rem' }}>{cur.name}</p>
+              </div>
+              <div className="flex items-center gap-3 text-primary flex-shrink-0">
+                <button aria-label="Compartilhar" onClick={() => toast.success('Link do produto copiado')}><Share2 className="w-4.5 h-4.5" /></button>
+                <button aria-label="Favoritar" onClick={() => onToggleFav(cur)}><Star className={`w-4.5 h-4.5 ${isFav ? 'fill-primary' : ''}`} /></button>
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-4 mt-4">
+              <div>
+                <p className="text-muted-foreground uppercase" style={{ fontSize: '0.58rem', letterSpacing: '0.04em' }}>Preço</p>
+                <p className="text-foreground mono mt-1" style={{ fontSize: '1.7rem', lineHeight: 1 }}><span style={{ fontSize: '0.6rem' }}>R$ </span>{cur.price.toFixed(2).replace('.', ',')}</p>
+                <p className="text-primary mt-1" style={{ fontSize: '0.6rem', fontWeight: 600 }}>+ IVA</p>
+              </div>
+              <div>
+                <p className="text-muted-foreground uppercase" style={{ fontSize: '0.58rem', letterSpacing: '0.04em' }}>Sugestão PDV</p>
+                <p className="text-muted-foreground mono mt-1" style={{ fontSize: '1.7rem', lineHeight: 1 }}><span style={{ fontSize: '0.6rem' }}>R$ </span>{cur.priceRetail.toFixed(2).replace('.', ',')}</p>
+              </div>
+            </div>
+            <p className="mt-4 text-muted-foreground" style={{ fontSize: '0.72rem' }}>Cor: <span className="text-foreground">{color}</span></p>
+            <div className="flex flex-wrap gap-2 mt-2">
+              {cur.colors.map(c => (
+                <button key={c} onClick={() => setColor(c)} title={c} aria-label={c}
+                  className={`w-9 h-9 rounded-md border flex items-center justify-center ${color === c ? 'border-foreground/60' : 'border-border'}`}>
+                  <span className="w-5 h-5 rounded-full border border-border" style={{ background: dotOf(c) }} />
                 </button>
               ))}
             </div>
           </div>
-          <div className="p-5 space-y-4">
-            <div>
-              <div className="flex items-start justify-between gap-2">
-                <h2 className="text-foreground" style={{ fontSize: '1.4rem', fontWeight: 700, letterSpacing: '-0.01em' }}>{product.name}</h2>
-                <button onClick={onToggleFav} className={`p-2 rounded-lg border border-border transition-colors flex-shrink-0 ${isFavorite ? 'text-red-400 border-red-400/30 bg-red-400/10' : 'text-muted-foreground hover:text-red-400'}`}>
-                  <Heart className={`w-4 h-4 ${isFavorite ? 'fill-red-400' : ''}`} />
-                </button>
-              </div>
-              <div className="flex items-center gap-3 mt-1">
-                <StarRating rating={product.rating} />
-                <span className="text-muted-foreground" style={{ fontSize: '0.75rem' }}>{product.soldUnits.toLocaleString('pt-BR')} vendidos</span>
-              </div>
+
+          {/* Ficha técnica */}
+          <div className="bg-card rounded-lg border border-border p-4">
+            <div className="flex items-center justify-between mb-3">
+              <p className="text-foreground" style={{ fontSize: '1rem', fontWeight: 500 }}>Ficha Técnica</p>
+              <button onClick={() => setMoreInfo(v => !v)} className="text-primary underline underline-offset-2" style={{ fontSize: '0.66rem', fontWeight: 600, letterSpacing: '0.03em' }}>
+                {moreInfo ? 'MENOS INFORMAÇÕES' : 'MAIS INFORMAÇÕES'}
+              </button>
             </div>
-            <div className="flex items-baseline gap-3">
-              <p className="text-foreground mono" style={{ fontSize: '1.8rem', fontWeight: 700, letterSpacing: '-0.02em' }}>{formatCurrency(product.price)}</p>
-              <p className="text-muted-foreground line-through" style={{ fontSize: '0.9rem' }}>{formatCurrency(product.priceRetail)}</p>
-              <p className="text-primary" style={{ fontSize: '0.72rem', fontWeight: 600 }}>+ IVA</p>
+            <div className="grid grid-cols-2 gap-x-6 gap-y-3">
+              <Spec label="Marca" value={cur.line} />
+              <Spec label="Filial produção" value="MT" />
+              <Spec label="Tipo" value={attr('tipo') === 'Bolsa' ? 'Bolsas' : 'Calçados'} />
+              <Spec label="Estilo" value={cur.category} />
+              <Spec label="Grade" value={`${sizes[0]} - ${sizes[sizes.length - 1]}`} />
+              <Spec label="Linha" value={cur.line} />
+              <Spec label="Referência" value={cur.name} />
+              <Spec label="Cabedal" value={attr('cabedais')} />
+              <Spec label="Cor" value={color} />
+              <Spec label="Lançamento" value={isLaunch ? 'S' : 'N'} />
+              <Spec label="Coleção" value={cur.collection} />
+              <Spec label="Personalização" value="S" />
+              <Spec label="Data embarque" value="31/10/2026" />
+              <Spec label="Detalhes" value={attr('detalhes')} />
+              <Spec label="Características" value={attr('caracteristicas')} />
+              <Spec label="EAN13" value={fakeEan(cur)} />
+              {moreInfo && (<>
+                <Spec label="Segmento" value={attr('segmento')} />
+                <Spec label="Categoria" value={attr('categoria')} />
+                <Spec label="Modelo" value={attr('modelos')} />
+                <Spec label="Diferenciais" value={attr('diferenciais')} />
+                <Spec label="Altura" value={attr('altura')} />
+                <Spec label="Bico" value={attr('bico')} />
+                <Spec label="Construção" value={attr('construcao')} />
+                <Spec label="Previsão de faturamento" value={attr('faturamento')} />
+              </>)}
             </div>
-            <p className="text-foreground" style={{ fontSize: '0.85rem', lineHeight: 1.6 }}>{product.description}</p>
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <p className="text-muted-foreground" style={{ fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Material</p>
-                <p className="text-foreground mt-0.5" style={{ fontSize: '0.85rem', fontWeight: 500 }}>{product.material}</p>
+            <p className="text-muted-foreground mt-4" style={{ fontSize: '0.78rem', lineHeight: 1.5 }}>{cur.description}</p>
+          </div>
+        </div>
+
+        <div className="border-t border-border bg-card flex-shrink-0 max-h-[45vh] overflow-y-auto">
+          <GradeInline key={cur.id} product={cur} onAdd={(q) => onAddGrade(cur, q)} />
+        </div>
+
+        {/* Painel Produtos (n) */}
+        {listOpen && (
+          <div className="absolute inset-0 z-10 flex">
+            <div className="w-[78%] max-w-sm bg-card h-full flex flex-col shadow-2xl">
+              <div className="flex items-center justify-between px-4 h-12 border-b border-border flex-shrink-0">
+                <button onClick={() => { setListOpen(false); setGradeFor(null); }} className="text-primary p-1 -ml-1" aria-label="Fechar lista"><X className="w-5 h-5" /></button>
+                <p className="text-foreground" style={{ fontSize: '0.9rem', fontWeight: 600 }}>Produtos({listItems.length})</p>
+                <MoreHorizontal className="w-5 h-5 text-primary" />
               </div>
-              <div>
-                <p className="text-muted-foreground" style={{ fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Coleção</p>
-                <p className="text-foreground mt-0.5" style={{ fontSize: '0.85rem', fontWeight: 500 }}>{product.collection}</p>
+              <div className="px-3 py-3 border-b border-border flex-shrink-0">
+                <div className="relative">
+                  <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
+                  <input value={listSearch} onChange={e => setListSearch(e.target.value)} placeholder="Buscar"
+                    className="w-full pl-8 pr-3 py-2 rounded-md bg-secondary/50 border border-border outline-none focus:border-primary" style={{ fontSize: '0.8rem' }} />
+                </div>
               </div>
-            </div>
-            <div>
-              <p className="text-muted-foreground mb-1.5" style={{ fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Cores</p>
-              <div className="flex flex-wrap gap-1.5">
-                {product.colors.map(c => (
-                  <span key={c} className="px-2.5 py-1 rounded-full bg-secondary text-foreground" style={{ fontSize: '0.75rem', fontWeight: 500 }}>{c}</span>
+              <div className="flex-1 overflow-y-auto">
+                {listItems.map(p => (
+                  <div key={p.id} className="px-4 py-4 border-b border-border">
+                    <div className="flex items-start gap-3">
+                      <button onClick={() => goTo(p)} className="w-16 h-12 flex-shrink-0"><img src={p.image} alt={p.name} className="w-full h-full object-contain" /></button>
+                      <button onClick={() => goTo(p)} className="flex-1 min-w-0 text-left text-foreground" style={{ fontSize: '0.78rem', fontWeight: 600 }}>
+                        {p.reference} - {p.name.replace(/ (Feminino|Masculino) .*/, '')} - {p.colors[0]}
+                      </button>
+                      <div className="flex flex-col items-end gap-1 flex-shrink-0">
+                        <div className="flex items-center gap-2 text-primary">
+                          <button aria-label="Grade" onClick={() => setGradeFor(gradeFor?.id === p.id ? null : p)}><ShoppingBag className="w-4 h-4" /></button>
+                          <button aria-label="Favoritar" onClick={() => onToggleFav(p)}><Star className={`w-4 h-4 ${favoriteIds.has(p.id) ? 'fill-primary' : ''}`} /></button>
+                        </div>
+                        <span className="text-foreground mono" style={{ fontSize: '0.95rem', fontWeight: 600 }}><span style={{ fontSize: '0.55rem' }}>R$ </span>{p.price.toFixed(2).replace('.', ',')}</span>
+                      </div>
+                    </div>
+                    <p className="text-foreground mt-3" style={{ fontSize: '0.78rem' }}>{p.name}</p>
+                    <div className="grid grid-cols-2 gap-x-2 mt-1.5 text-muted-foreground" style={{ fontSize: '0.72rem', lineHeight: 1.7 }}>
+                      <span>Marca: <span className="text-foreground">{p.line}</span></span>
+                      <span>Tipo: <span className="text-foreground">{p.category}</span></span>
+                      <span className="col-span-2">Filial Produção: <span className="text-foreground">MT - 88.379.771/0002-63</span></span>
+                      <span className="col-span-2">Coleção: <span className="text-foreground">{p.collection}</span></span>
+                    </div>
+                    {gradeFor?.id === p.id && (
+                      <div className="mt-3 -mx-4 border-t border-border">
+                        <GradeInline product={p} onAdd={(q) => onAddGrade(p, q)} />
+                      </div>
+                    )}
+                  </div>
                 ))}
               </div>
             </div>
+            <div className="flex-1 bg-black/40" onClick={() => { setListOpen(false); setGradeFor(null); }} />
           </div>
-        </div>
-        <div className="border-t border-border">
-          <GradeInline product={product} onAdd={onAddGrade} />
-        </div>
+        )}
       </div>
     </div>
   );
@@ -842,13 +999,15 @@ export function CatalogPage({ scopeLines, onNavigate, externalFilters, onExterna
 
       {detailProduct && (
         <ProductDetailModal
-          product={{ ...detailProduct, isFavorite: favoriteIds.has(detailProduct.id) }}
-          isFavorite={favoriteIds.has(detailProduct.id)}
+          product={detailProduct}
+          scoped={scopedProducts}
+          favoriteIds={favoriteIds}
           onClose={() => setDetailProduct(null)}
-          onAddGrade={(qtys) => { addGrade(detailProduct, qtys); setDetailProduct(null); }}
-          onToggleFav={() => toggleFav(detailProduct.id)}
+          onAddGrade={(p, qtys) => { addGrade(p, qtys); setDetailProduct(null); }}
+          onToggleFav={(p) => toggleFav(p.id)}
         />
       )}
+
 
 
       {confirmAdd && (
