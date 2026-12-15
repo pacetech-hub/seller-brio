@@ -184,7 +184,7 @@ export function ClientAnalysisPage({ onNavigate, selectedClient, profile = "rep"
           <Row lab="DDN" val={brl(18000)} />
         </Card>
 
-        <Card title="Limite" span={12}>
+        <Card title="Limite" half>
           <Row lab="Limite" val={brl(limite)} />
           <Row lab="Saldo do limite" val={brl(saldo)} />
           <div className="mt-3">
@@ -198,6 +198,13 @@ export function ClientAnalysisPage({ onNavigate, selectedClient, profile = "rep"
           </p>
         </Card>
 
+        <Card title="Próximos vencimentos" half>
+          <div className="grid grid-cols-1">
+            {vencimentos.map((v) => (
+              <Row key={v.mes} lab={v.mes} val={brl(v.aVencer)} />
+            ))}
+          </div>
+        </Card>
         <Card title="Pontualidade de pagamentos" span={12}>
           <div className="flex flex-wrap items-center gap-2 mb-3">
             <span className="px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600" style={{ fontSize: "0.68rem", fontWeight: 600 }}>Paga em dia</span>
@@ -269,13 +276,6 @@ export function ClientAnalysisPage({ onNavigate, selectedClient, profile = "rep"
           </div>
         </Card>
 
-        <Card title="Próximos vencimentos" span={5}>
-          <div className="grid grid-cols-1">
-            {vencimentos.map((v) => (
-              <Row key={v.mes} lab={v.mes} val={brl(v.aVencer)} />
-            ))}
-          </div>
-        </Card>
 
         <Card
           title="Simulação do pedido"
