@@ -1,8 +1,8 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { toast } from "sonner";
 import {
   Search, Filter, Grid3X3, List, Heart, Star, ShoppingCart,
-  X, Package2, Zap, Check, Plus, Store, UserCheck,
+  X, Package2, Zap, Check, Plus, Store, UserCheck, ScanSearch, Loader2,
 } from "lucide-react";
 import { products, Product, formatCurrency, Client } from "../data/mockData";
 import bannerMoleca from "../../assets/beira-rio/banner-moleca.webp";
@@ -10,6 +10,8 @@ import bannerMolecaAna from "../../assets/beira-rio/banner-moleca-ana-castela.we
 import bannerVizzanoBolsa from "../../assets/beira-rio/banner-vizzano-bolsa.webp";
 import bannerVizzanoSandalia from "../../assets/beira-rio/banner-vizzano-sandalia.webp";
 import { BannerCarousel } from "./BannerCarousel";
+import { ImageSearchDialog } from "./ImageSearchDialog";
+import { signatureOf, similarity, type Signature } from "../lib/imageSearch";
 
 import type { CartContext, CartCreator } from "./CartsListPage";
 
@@ -448,6 +450,47 @@ export function CatalogPage({ onNavigate, externalFilters, onExternalFiltersChan
   );
   const [gradeOpenId, setGradeOpenId] = useState<string | null>(null);
   const [detailProduct, setDetailProduct] = useState<Product | null>(null);
+  // Busca por imagem
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const productSigs = useRef<Map<string, Signature>>(new Map());
+  const [uploadUrl, setUploadUrl] = useState<string | null>(null);
+  const [imageDialogOpen, setImageDialogOpen] = useState(false);
+  const [imageSearching, setImageSearching] = useState(false);
+  const [imageQuery, setImageQuery] = useState<{ url: string; brands: string[]; scores: Record<string, number> } | null>(null);
+
+  const handleImageFile = (file?: File) => {
+    if (!file) return;
+    if (!file.type.startsWith('image/')) { toast.error('Selecione um arquivo de imagem.'); return; }
+    if (uploadUrl) URL.revokeObjectURL(uploadUrl);
+    setUploadUrl(URL.createObjectURL(file));
+    setImageDialogOpen(true);
+  };
+
+  const runImageSearch = async (brands: string[]) => {
+    if (!uploadUrl) return;
+    setImageDialogOpen(false);
+    setImageSearching(true);
+    try {
+      const query = await signatureOf(uploadUrl);
+      const scores: Record<string, number> = {};
+      for (const p of products.filter(pr => brands.includes(pr.line))) {
+        let sig = productSigs.current.get(p.id);
+        if (!sig) { sig = await signatureOf(p.image); productSigs.current.set(p.id, sig); }
+        scores[p.id] = similarity(query, sig);
+      }
+      setImageQuery({ url: uploadUrl, brands, scores });
+      setSearch('');
+      toast.success('Produtos semelhantes ordenados por similaridade.');
+    } catch {
+      toast.error('Não foi possível analisar a imagem.');
+    } finally {
+      setImageSearching(false);
+    }
+  };
+  const clearImageSearch = () => {
+    setImageQuery(null);
+    setUploadUrl(null);
+  };
   // Multi-cart picker
   const multiCartEnabled = Array.isArray(clientCarts);
   const [pendingAdd, setPendingAdd] = useState<{ product: Product; qtys: Record<string, number> } | null>(null);
@@ -510,10 +553,12 @@ export function CatalogPage({ onNavigate, externalFilters, onExternalFiltersChan
     const matchCol = usingExternal || selectedCollection === 'Todas' || p.collection === selectedCollection;
     const matchColors = effColors.length === 0 || p.colors.some(c => effColors.includes(c));
     const matchPrice = !effPriceRange || (p.price >= effPriceRange[0] && p.price <= effPriceRange[1]);
-    return matchSearch && matchLine && matchCat && matchCol && matchColors && matchPrice;
+    const matchImage = !imageQuery || p.id in imageQuery.scores;
+    return matchSearch && matchLine && matchCat && matchCol && matchColors && matchPrice && matchImage;
   });
 
   const sorted = [...filtered].sort((a, b) => {
+    if (imageQuery) return (imageQuery.scores[b.id] ?? 0) - (imageQuery.scores[a.id] ?? 0);
     if (sortBy === 'preço ↑') return a.price - b.price;
     if (sortBy === 'preço ↓') return b.price - a.price;
     if (sortBy === 'mais vendidos') return b.soldUnits - a.soldUnits;
@@ -553,14 +598,31 @@ export function CatalogPage({ onNavigate, externalFilters, onExternalFiltersChan
             placeholder="Buscar produto, referência, linha..."
             value={search}
             onChange={e => setSearch(e.target.value)}
-            className="w-full pl-9 pr-4 py-2.5 rounded-lg border border-border bg-card text-foreground placeholder-muted-foreground outline-none focus:border-primary focus:ring-1 focus:ring-primary"
+            className="w-full pl-9 pr-14 py-2.5 rounded-lg border border-border bg-card text-foreground placeholder-muted-foreground outline-none focus:border-primary focus:ring-1 focus:ring-primary"
             style={{ fontSize: '0.85rem' }}
           />
           {search && (
-            <button onClick={() => setSearch('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground">
+            <button onClick={() => setSearch('')} aria-label="Limpar busca" className="absolute right-14 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground">
               <X className="w-3.5 h-3.5" />
             </button>
           )}
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/*"
+            className="hidden"
+            onChange={e => { handleImageFile(e.target.files?.[0]); e.target.value = ''; }}
+          />
+          <button
+            type="button"
+            onClick={() => fileInputRef.current?.click()}
+            aria-label="Buscar por imagem"
+            title="Buscar por imagem"
+            disabled={imageSearching}
+            className="absolute right-0 top-0 h-full px-3.5 border-l border-border text-primary hover:bg-primary/5 rounded-r-lg flex items-center disabled:opacity-60"
+          >
+            {imageSearching ? <Loader2 className="w-4.5 h-4.5 animate-spin" /> : <ScanSearch className="w-[18px] h-[18px]" />}
+          </button>
         </div>
 
         {!usingExternal && (
@@ -686,6 +748,21 @@ export function CatalogPage({ onNavigate, externalFilters, onExternalFiltersChan
       </div>
 
       {/* Products Grid/List */}
+      {imageQuery && (
+        <div className="flex items-center gap-3 px-3 py-2 rounded-lg border border-primary/30 bg-primary/5">
+          <img src={imageQuery.url} alt="Imagem da busca" className="w-10 h-10 object-contain rounded bg-white border border-border" />
+          <div className="flex-1 min-w-0">
+            <p className="text-foreground" style={{ fontSize: '0.82rem', fontWeight: 600 }}>Busca por imagem · produtos semelhantes</p>
+            <p className="text-muted-foreground truncate" style={{ fontSize: '0.72rem' }}>
+              {imageQuery.brands.length === new Set(products.map(p => p.line)).size ? 'Todas as marcas' : imageQuery.brands.join(', ')} · ordenado por similaridade
+            </p>
+          </div>
+          <button onClick={clearImageSearch} className="px-3 py-1.5 rounded-md text-primary hover:bg-primary/10" style={{ fontSize: '0.75rem', fontWeight: 600 }}>
+            LIMPAR
+          </button>
+        </div>
+      )}
+
       {sorted.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-20 text-center">
           <Package2 className="w-12 h-12 text-muted-foreground/30 mb-4" />
@@ -729,6 +806,14 @@ export function CatalogPage({ onNavigate, externalFilters, onExternalFiltersChan
           ))}
         </div>
       )}
+
+      <ImageSearchDialog
+        open={imageDialogOpen}
+        imageUrl={uploadUrl}
+        brands={Array.from(new Set(products.map(p => p.line)))}
+        onCancel={() => { setImageDialogOpen(false); if (!imageQuery) setUploadUrl(null); }}
+        onSearch={runImageSearch}
+      />
 
       {detailProduct && (
         <ProductDetailModal
