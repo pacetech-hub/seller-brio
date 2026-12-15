@@ -56,7 +56,7 @@ export const brands: Brand[] = [
     tagline: "Atitude e cor para o dia a dia",
     primary: "oklch(0.5 0.2 5)", primaryForeground: "oklch(1 0 0)",
     banners: [
-      { src: bannerMoleca, alt: "Moleca & Ana Castela", position: "50% 5%", heroPosition: "58% 10%" },
+      { src: bannerMoleca, alt: "Moleca & Ana Castela", position: "50% 22%", heroPosition: "50% 25%" },
       { src: bannerMolecaAna, alt: "Moleca — Ana Castela", position: "50% 20%" },
     ],
   },
