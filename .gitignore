@@ -1,0 +1,20 @@
+# Dependências e build
+node_modules
+dist
+
+# Ambiente
+.env
+.env.*
+!.env.example
+
+# Logs
+logs
+*.log
+npm-debug.log*
+
+# Editores / SO
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.local
