@@ -2,7 +2,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import {
   Search, Filter, Grid3X3, List, Heart, Star, ShoppingCart,
-  X, Package2, Eye, Zap, Check, Plus, Store, UserCheck,
+  X, Package2, Zap, Check, Plus, Store, UserCheck,
 } from "lucide-react";
 import { products, Product, formatCurrency, Client } from "../data/mockData";
 import bannerMoleca from "../../assets/beira-rio/banner-moleca.webp";
@@ -309,25 +309,9 @@ function ProductCard({ product, onOrder, onQuickBuy, onOpenDetail, onToggleFav, 
         >
           <Heart className={`w-3.5 h-3.5 ${product.isFavorite ? 'fill-red-400' : ''}`} />
         </span>
-        <div className="absolute inset-x-0 bottom-0 opacity-0 group-hover:opacity-100 transition-all flex">
-          <span
-            onClick={(e) => { e.stopPropagation(); onOpenDetail(); }}
-            className="flex-1 bg-secondary text-foreground py-2.5 flex items-center justify-center gap-1.5 cursor-pointer hover:bg-secondary/80"
-            style={{ fontSize: '0.78rem', fontWeight: 600 }}
-          >
-            <Eye className="w-3.5 h-3.5" /> Detalhes
-          </span>
-          <span
-            onClick={(e) => { e.stopPropagation(); if (product.availability !== 'esgotado') onQuickBuy(); }}
-            className={`flex-1 bg-primary text-primary-foreground py-2.5 flex items-center justify-center gap-1.5 cursor-pointer hover:bg-primary/90 ${product.availability === 'esgotado' ? 'opacity-40 pointer-events-none' : ''}`}
-            style={{ fontSize: '0.78rem', fontWeight: 600 }}
-          >
-            <Zap className="w-3.5 h-3.5" /> Compra rápida
-          </span>
-        </div>
       </button>
 
-      <div className="p-3 cursor-pointer" onClick={onOpenDetail}>
+      <div className="relative p-3 cursor-pointer" onClick={onOpenDetail}>
         <span className={`inline-block px-2 py-0.5 rounded-full mb-2 ${availColor}`} style={{ fontSize: '0.62rem', fontWeight: 600 }}>
           {product.availability}
         </span>
@@ -340,7 +324,7 @@ function ProductCard({ product, onOrder, onQuickBuy, onOpenDetail, onToggleFav, 
           <span className="text-muted-foreground" style={{ fontSize: '0.68rem' }}>{product.soldUnits.toLocaleString('pt-BR')} un.</span>
         </div>
 
-        <div className="flex items-center justify-between mt-3 pt-3 border-t border-border">
+        <div className="flex items-center justify-between mt-3 pt-3 pr-12 border-t border-border">
           <div>
             <p className="text-foreground mono" style={{ fontSize: '1rem', fontWeight: 700 }}>{formatCurrency(product.price)}</p>
             <p className="text-muted-foreground line-through" style={{ fontSize: '0.72rem' }}>{formatCurrency(product.priceRetail)}</p>
@@ -357,6 +341,16 @@ function ProductCard({ product, onOrder, onQuickBuy, onOpenDetail, onToggleFav, 
             )}
           </div>
         </div>
+        <button
+          type="button"
+          aria-label="Compra rápida"
+          title="Compra rápida"
+          disabled={product.availability === 'esgotado'}
+          onClick={(e) => { e.stopPropagation(); onQuickBuy(); }}
+          className="absolute right-3 bottom-3 w-10 h-10 rounded-full bg-primary text-primary-foreground shadow-lg flex items-center justify-center hover:bg-primary/90 transition-colors disabled:opacity-40 disabled:pointer-events-none"
+        >
+          <Plus className="w-5 h-5" />
+        </button>
       </div>
 
       {gradeOpen && (
