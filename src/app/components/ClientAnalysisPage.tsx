@@ -63,10 +63,10 @@ const autorLogado = {
 };
 
 
-function Card({ title, hint, span = 12, children }: { title: string; hint?: string; span?: number; children: React.ReactNode }) {
+function Card({ title, hint, span = 12, half, children }: { title: string; hint?: string; span?: number; half?: boolean; children: React.ReactNode }) {
   const colMap: Record<number, string> = { 4: "lg:col-span-4", 5: "lg:col-span-5", 6: "lg:col-span-6", 7: "lg:col-span-7", 12: "lg:col-span-12" };
   return (
-    <div className={`bg-card border border-border rounded-xl p-5 ${colMap[span] || "lg:col-span-12"}`}>
+    <div className={`bg-card border border-border rounded-xl p-5 min-w-0 ${half ? "col-span-6" : `col-span-12 ${colMap[span] || "lg:col-span-12"}`}`}>
       <h3 className="text-foreground" style={{ fontWeight: 600, fontSize: "0.9rem" }}>{title}</h3>
       {hint && <p className="text-muted-foreground mt-1" style={{ fontSize: "0.72rem" }}>{hint}</p>}
       <div className="mt-3">{children}</div>
@@ -167,8 +167,8 @@ export function ClientAnalysisPage({ onNavigate, selectedClient, profile = "rep"
         <Tile lab="Vencido" val={brl(0)} tone="pos" sub="Nenhum título em atraso" />
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <Card title="Compras" span={6}>
+      <div className="grid grid-cols-12 gap-4">
+        <Card title="Compras" half>
           <Row lab="Primeira compra" val="out/18" />
           <Row lab="Última compra" val="nov/26" />
           <Row lab="Maior mês" val={`out/25 · ${brl(146000)}`} />
@@ -176,7 +176,15 @@ export function ClientAnalysisPage({ onNavigate, selectedClient, profile = "rep"
           <Row lab="Faturamento 12 meses" val={brl(1103000)} />
         </Card>
 
-        <Card title="Limite" span={6}>
+        <Card title="Exposição" half>
+          <Row lab="Duplicatas total" val={brl(263000)} />
+          <Row lab="A vencer" val={brl(263000)} />
+          <Row lab="Vencido" val={brl(0)} />
+          <p className="text-foreground pt-3 pb-1" style={{ fontSize: "0.78rem", fontWeight: 600 }}>Negociações</p>
+          <Row lab="DDN" val={brl(18000)} />
+        </Card>
+
+        <Card title="Limite" span={12}>
           <Row lab="Limite" val={brl(limite)} />
           <Row lab="Saldo do limite" val={brl(saldo)} />
           <div className="mt-3">
@@ -190,15 +198,7 @@ export function ClientAnalysisPage({ onNavigate, selectedClient, profile = "rep"
           </p>
         </Card>
 
-        <Card title="Exposição" span={5}>
-          <Row lab="Duplicatas total" val={brl(263000)} />
-          <Row lab="A vencer" val={brl(263000)} />
-          <Row lab="Vencido" val={brl(0)} />
-          <p className="text-foreground pt-3 pb-1" style={{ fontSize: "0.78rem", fontWeight: 600 }}>Negociações</p>
-          <Row lab="DDN" val={brl(18000)} />
-        </Card>
-
-        <Card title="Pontualidade de pagamentos" span={7}>
+        <Card title="Pontualidade de pagamentos" span={12}>
           <div className="flex flex-wrap items-center gap-2 mb-3">
             <span className="px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600" style={{ fontSize: "0.68rem", fontWeight: 600 }}>Paga em dia</span>
             <span className="text-muted-foreground" style={{ fontSize: "0.75rem" }}>94% do valor pago em até 5 dias</span>
