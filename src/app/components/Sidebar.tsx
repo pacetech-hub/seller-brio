@@ -223,9 +223,12 @@ interface TopBarProps {
   onLogout: () => void;
   cartCount?: number;
   selectedClient?: Client | null;
+  /** Marca em exibição e ação para voltar à tela de marcas. */
+  brandLabel?: string;
+  onChangeBrand?: () => void;
 }
 
-export function TopBar({ title, subtitle, profile, currentView, notifications = 4, actions, onNavigate, onLogout, cartCount = 0, selectedClient }: TopBarProps) {
+export function TopBar({ title, subtitle, profile, currentView, notifications = 4, actions, onNavigate, onLogout, cartCount = 0, selectedClient, brandLabel, onChangeBrand }: TopBarProps) {
   const [profileOpen, setProfileOpen] = useState(false);
   const [dropdownPos, setDropdownPos] = useState({ top: 0, right: 0 });
   const avatarRef = useRef<HTMLButtonElement>(null);
@@ -327,6 +330,20 @@ export function TopBar({ title, subtitle, profile, currentView, notifications = 
 
       <div className="flex items-center gap-1 flex-shrink-0">
         {actions}
+
+        {/* Marca atual — clique para trocar */}
+        {brandLabel && onChangeBrand && (
+          <button
+            onClick={onChangeBrand}
+            className="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-primary/30 bg-primary/10 text-primary hover:bg-primary/15 transition-colors flex-shrink-0"
+            title="Trocar de marca"
+            style={{ fontSize: '0.78rem', fontWeight: 600 }}
+          >
+            <Tag className="w-3.5 h-3.5" />
+            <span className="max-w-[110px] truncate">{brandLabel}</span>
+            <ChevronDown className="w-3 h-3" />
+          </button>
+        )}
 
         {/* Cart(s) — todos os perfis usam multi-carrinhos */}
         <button

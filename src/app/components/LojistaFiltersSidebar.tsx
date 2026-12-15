@@ -58,9 +58,11 @@ interface Props {
   onLogout: () => void;
   profile?: 'lojista' | 'rep' | 'admin';
   selectedClient?: Client | null;
+  /** Marcas (product.line) visíveis; com uma só, o filtro de linha some. */
+  scopeLines?: string[];
 }
 
-export function LojistaFiltersSidebar({ filters, onChange, onLogout, profile = 'lojista', selectedClient }: Props) {
+export function LojistaFiltersSidebar({ filters, onChange, onLogout, profile = 'lojista', selectedClient, scopeLines }: Props) {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [openSections, setOpenSections] = useState<Set<string>>(new Set());
@@ -82,6 +84,7 @@ export function LojistaFiltersSidebar({ filters, onChange, onLogout, profile = '
   };
 
   const reset = () => onChange(defaultFilters);
+  const visibleLines = scopeLines ? lines.filter(l => l === 'Todos' || scopeLines.includes(l)) : lines;
 
   const activeCount =
     (filters.line !== 'Todos' ? 1 : 0) +
@@ -172,6 +175,7 @@ export function LojistaFiltersSidebar({ filters, onChange, onLogout, profile = '
 
           <div className="flex-1 overflow-y-auto px-3 pb-3 space-y-5">
             {/* Modelo / Linha */}
+            {visibleLines.length > 2 && (
             <FilterSection
               icon={Tag}
               label="Modelo / Linha"
@@ -179,7 +183,7 @@ export function LojistaFiltersSidebar({ filters, onChange, onLogout, profile = '
               onToggle={() => toggleSection('Modelo / Linha')}
             >
               <div className="flex flex-wrap gap-1.5">
-                {lines.map(l => (
+                {visibleLines.map(l => (
                   <button
                     key={l}
                     onClick={() => onChange({ ...filters, line: l })}
@@ -191,6 +195,7 @@ export function LojistaFiltersSidebar({ filters, onChange, onLogout, profile = '
                 ))}
               </div>
             </FilterSection>
+            )}
 
             {/* Categoria */}
             <FilterSection

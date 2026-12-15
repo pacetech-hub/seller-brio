@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Toaster } from "./components/ui/sonner";
 import { LoginPage } from "./components/LoginPage";
 import { Sidebar, TopBar } from "./components/Sidebar";
@@ -22,6 +22,8 @@ import { LojistaFiltersSidebar, defaultFilters, type CatalogFilters } from "./co
 import { StockPage } from "./components/StockPage";
 import { RepStockPage } from "./components/RepStockPage";
 import { AccessPermissionsPage } from "./components/AccessPermissionsPage";
+import { BrandsPage } from "./components/BrandsPage";
+import { ALL_BRANDS, allowedBrands, applyBrandTheme, getBrand } from "./data/brands";
 
 type Profile = 'admin' | 'rep' | 'lojista';
 
@@ -52,6 +54,22 @@ export default function App() {
     mockCarts.map(({ id, clientId, clientName, cartName, createdBy }) => ({ id, clientId, clientName, cartName, createdBy }))
   );
   const [catalogFilters, setCatalogFilters] = useState<CatalogFilters>(defaultFilters);
+  // Marca escolhida na tela de marcas: id da marca, ALL_BRANDS (visão geral) ou null (ainda não escolheu).
+  const [selectedBrand, setSelectedBrand] = useState<string | null>(null);
+
+  const userBrands = allowedBrands(profile);
+  const brand = selectedBrand && selectedBrand !== ALL_BRANDS ? getBrand(selectedBrand) : undefined;
+  // Linhas (marcas) visíveis no catálogo: a marca escolhida ou todas as liberadas ao usuário.
+  const scopeLines = brand ? [brand.line] : userBrands.map(b => b.line);
+
+  useEffect(() => {
+    applyBrandTheme(authenticated ? brand : undefined);
+  }, [authenticated, brand]);
+
+  const chooseBrand = (id: string) => {
+    setSelectedBrand(id);
+    setCatalogFilters(defaultFilters);
+  };
 
   // Todos os perfis suportam múltiplos carrinhos.
   const multiCart = true;
@@ -83,12 +101,16 @@ export default function App() {
     else setCurrentView('dashboard');
     setSelectedClient(null);
     setCatalogFilters(defaultFilters);
+    // Quem vende uma marca só entra direto nela; os demais escolhem na tela de marcas.
+    const list = allowedBrands(selectedProfile);
+    setSelectedBrand(list.length === 1 ? list[0].id : null);
   };
 
   const handleLogout = () => {
     setAuthenticated(false);
     setCurrentView('dashboard');
     setSelectedClient(null);
+    setSelectedBrand(null);
   };
 
   const navigate = (view: View) => setCurrentView(view);
@@ -112,6 +134,15 @@ export default function App() {
     );
   }
 
+  if (selectedBrand === null) {
+    return (
+      <>
+        <Toaster position="top-center" duration={4000} />
+        <BrandsPage profile={profile} onSelect={chooseBrand} onLogout={handleLogout} />
+      </>
+    );
+  }
+
   const renderView = () => {
     switch (currentView) {
       case 'dashboard':
@@ -124,6 +155,8 @@ export default function App() {
           <CatalogPage
             onNavigate={navigate}
             selectedClient={selectedClient}
+            brand={brand}
+            scopeLines={scopeLines}
             externalFilters={useFilters ? catalogFilters : undefined}
             onExternalFiltersChange={useFilters ? setCatalogFilters : undefined}
             clientCarts={cartsClient ? clientCarts : carts}
@@ -233,6 +266,7 @@ export default function App() {
           onLogout={handleLogout}
           profile={profile as 'lojista' | 'rep' | 'admin'}
           selectedClient={selectedClient}
+          scopeLines={scopeLines}
         />
       ) : hideSidebar ? null : (
         <Sidebar
@@ -255,6 +289,8 @@ export default function App() {
           onLogout={handleLogout}
           cartCount={cartsClient ? clientCarts.length : carts.length}
           selectedClient={['catalog', 'order-grade', 'cart', 'carts'].includes(currentView) ? selectedClient : null}
+          brandLabel={brand ? brand.name : 'Todas as marcas'}
+          onChangeBrand={userBrands.length > 1 ? () => setSelectedBrand(null) : undefined}
         />
         <main className="flex-1 overflow-y-auto">
           {renderView()}

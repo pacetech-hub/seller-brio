@@ -1,0 +1,110 @@
+import activittaLogo from "../../assets/beira-rio/marcas/activitta.png";
+import beiraRioLogo from "../../assets/beira-rio/marcas/beira-rio.png";
+import brSportLogo from "../../assets/beira-rio/marcas/br-sport.png";
+import molecaLogo from "../../assets/beira-rio/marcas/moleca.png";
+import molekinhaLogo from "../../assets/beira-rio/marcas/molekinha.png";
+import molekinhoLogo from "../../assets/beira-rio/marcas/molekinho.png";
+import bannerMoleca from "../../assets/beira-rio/banner-moleca.webp";
+import bannerMolecaAna from "../../assets/beira-rio/banner-moleca-ana-castela.webp";
+import bannerVizzanoBolsa from "../../assets/beira-rio/banner-vizzano-bolsa.webp";
+import bannerVizzanoSandalia from "../../assets/beira-rio/banner-vizzano-sandalia.webp";
+import { products } from "./mockData";
+
+export type ProfileId = "admin" | "rep" | "lojista";
+
+/** Id usado para "ver todas as marcas" (visão original, nas cores da Beira Rio). */
+export const ALL_BRANDS = "all";
+
+export interface Banner {
+  src: string;
+  alt: string;
+  position?: string;
+}
+
+export interface Brand {
+  id: string;
+  name: string;
+  /** Valor de `product.line` que identifica os produtos da marca. */
+  line: string;
+  tagline: string;
+  logo?: string;
+  /** Cores do tema (oklch) aplicadas ao site quando a marca é selecionada. */
+  primary: string;
+  primaryForeground: string;
+  banners: Banner[];
+}
+
+export const brands: Brand[] = [
+  {
+    id: "beira-rio", name: "Beira Rio", line: "Beira Rio", logo: beiraRioLogo,
+    tagline: "Conforto e estilo para todos os momentos",
+    primary: "oklch(0.64 0.17 52)", primaryForeground: "oklch(1 0 0)", banners: [],
+  },
+  {
+    id: "vizzano", name: "Vizzano", line: "Vizzano",
+    tagline: "Elegância em cada detalhe",
+    primary: "oklch(0.22 0.01 80)", primaryForeground: "oklch(1 0 0)",
+    banners: [
+      { src: bannerVizzanoBolsa, alt: "Vizzano", position: "50% 15%" },
+      { src: bannerVizzanoSandalia, alt: "Vizzano — sandália dourada", position: "50% 55%" },
+    ],
+  },
+  {
+    id: "moleca", name: "Moleca", line: "Moleca", logo: molecaLogo,
+    tagline: "Atitude e cor para o dia a dia",
+    primary: "oklch(0.5 0.2 5)", primaryForeground: "oklch(1 0 0)",
+    banners: [
+      { src: bannerMoleca, alt: "Moleca & Ana Castela", position: "50% 5%" },
+      { src: bannerMolecaAna, alt: "Moleca — Ana Castela", position: "50% 20%" },
+    ],
+  },
+  {
+    id: "molekinha", name: "Molekinha", line: "Molekinha", logo: molekinhaLogo,
+    tagline: "Para as pequenas que amam brilhar",
+    primary: "oklch(0.62 0.24 350)", primaryForeground: "oklch(1 0 0)", banners: [],
+  },
+  {
+    id: "molekinho", name: "Molekinho", line: "Molekinho", logo: molekinhoLogo,
+    tagline: "Aventura e conforto para os pequenos",
+    primary: "oklch(0.6 0.15 240)", primaryForeground: "oklch(1 0 0)", banners: [],
+  },
+  {
+    id: "br-sport", name: "BR Sport", line: "BR Sport", logo: brSportLogo,
+    tagline: "Performance e conforto",
+    primary: "oklch(0.36 0.1 260)", primaryForeground: "oklch(1 0 0)", banners: [],
+  },
+  {
+    id: "activitta", name: "Activitta", line: "Activitta", logo: activittaLogo,
+    tagline: "Leveza para o movimento",
+    primary: "oklch(0.46 0.19 296)", primaryForeground: "oklch(1 0 0)", banners: [],
+  },
+];
+
+/** Tema da visão "Todas" (cores da Beira Rio). */
+export const defaultTheme = { primary: "oklch(0.45 0.15 25)", primaryForeground: "oklch(1 0 0)" };
+
+/**
+ * Marcas liberadas por perfil (dados de demonstração).
+ * Indústria e lojista veem todas; o representante só as que vende.
+ */
+export const brandAccess: Record<ProfileId, string[]> = {
+  admin: brands.map((b) => b.id),
+  lojista: brands.map((b) => b.id),
+  rep: ["moleca", "molekinha", "vizzano"],
+};
+
+export const getBrand = (id: string | null | undefined) => brands.find((b) => b.id === id);
+
+export const allowedBrands = (profile: ProfileId) =>
+  brandAccess[profile].map((id) => getBrand(id)!).filter(Boolean);
+
+export const productCount = (b: Brand) => products.filter((p) => p.line === b.line).length;
+
+/** Aplica (ou restaura) as cores da marca no site inteiro. */
+export function applyBrandTheme(brand?: Brand) {
+  const t = brand ?? defaultTheme;
+  const root = document.documentElement.style;
+  for (const v of ["--primary", "--accent", "--ring", "--sidebar-primary"]) root.setProperty(v, t.primary);
+  for (const v of ["--primary-foreground", "--accent-foreground", "--sidebar-primary-foreground"])
+    root.setProperty(v, t.primaryForeground);
+}

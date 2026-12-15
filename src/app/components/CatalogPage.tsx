@@ -5,12 +5,9 @@ import {
   X, Package2, Zap, Check, Plus, Store, UserCheck, ScanSearch, Loader2,
 } from "lucide-react";
 import { products, Product, formatCurrency, Client } from "../data/mockData";
-import bannerMoleca from "../../assets/beira-rio/banner-moleca.webp";
-import bannerMolecaAna from "../../assets/beira-rio/banner-moleca-ana-castela.webp";
-import bannerVizzanoBolsa from "../../assets/beira-rio/banner-vizzano-bolsa.webp";
-import bannerVizzanoSandalia from "../../assets/beira-rio/banner-vizzano-sandalia.webp";
 import { BannerCarousel } from "./BannerCarousel";
 import { ImageSearchDialog } from "./ImageSearchDialog";
+import { brands as allBrands, type Brand } from "../data/brands";
 import { signatureOf, similarity, type Signature } from "../lib/imageSearch";
 
 import type { CartContext, CartCreator } from "./CartsListPage";
@@ -42,6 +39,10 @@ interface CatalogFiltersShape {
 
 
 interface CatalogPageProps {
+  /** Marca escolhida (tema e banners). Sem marca = visão "Todas". */
+  brand?: Brand;
+  /** Marcas (product.line) visíveis para o usuário. */
+  scopeLines?: string[];
   onNavigate: (view: View) => void;
   onSelectProduct?: (product: Product) => void;
   selectedClient?: Client | null;
@@ -436,7 +437,7 @@ function ProductDetailModal({ product, onClose, onAddGrade, onToggleFav, isFavor
   );
 }
 
-export function CatalogPage({ onNavigate, externalFilters, onExternalFiltersChange, clientCarts, activeCartId, onPickCart, onCreateCart }: CatalogPageProps) {
+export function CatalogPage({ brand, scopeLines, onNavigate, externalFilters, onExternalFiltersChange, clientCarts, activeCartId, onPickCart, onCreateCart }: CatalogPageProps) {
   const usingExternal = !!externalFilters;
   const [internalSearch, setInternalSearch] = useState('');
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
@@ -473,7 +474,7 @@ export function CatalogPage({ onNavigate, externalFilters, onExternalFiltersChan
     try {
       const query = await signatureOf(uploadUrl);
       const scores: Record<string, number> = {};
-      for (const p of products.filter(pr => brands.includes(pr.line))) {
+      for (const p of scopedProducts.filter(pr => brands.includes(pr.line))) {
         let sig = productSigs.current.get(p.id);
         if (!sig) { sig = await signatureOf(p.image); productSigs.current.set(p.id, sig); }
         scores[p.id] = similarity(query, sig);
@@ -544,7 +545,8 @@ export function CatalogPage({ onNavigate, externalFilters, onExternalFiltersChan
   const effColors = usingExternal ? externalFilters!.colors : [];
   const effPriceRange = usingExternal ? externalFilters!.priceRange : null;
 
-  const filtered = products.filter(p => {
+  const scopedProducts = scopeLines ? products.filter(p => scopeLines.includes(p.line)) : products;
+  const filtered = scopedProducts.filter(p => {
     const matchSearch = p.name.toLowerCase().includes(search.toLowerCase()) ||
       p.reference.toLowerCase().includes(search.toLowerCase()) ||
       p.line.toLowerCase().includes(search.toLowerCase());
@@ -575,19 +577,34 @@ export function CatalogPage({ onNavigate, externalFilters, onExternalFiltersChan
     });
   };
 
+  const banners = (brand ? [brand] : allBrands.filter(b => !scopeLines || scopeLines.includes(b.line))).flatMap(b => b.banners);
+
   const hasActiveFilters = selectedLine !== 'Todos' || selectedCategory !== 'Todos' || selectedCollection !== 'Todas';
 
   return (
     <div className="p-6 space-y-5 max-w-[1400px] mx-auto w-full">
       {/* Promo Banner */}
-      <BannerCarousel
-        banners={[
-          { src: bannerMoleca, alt: "Moleca & Ana Castela", position: "50% 5%" },
-          { src: bannerMolecaAna, alt: "Moleca — Ana Castela", position: "50% 20%" },
-          { src: bannerVizzanoBolsa, alt: "Vizzano", position: "50% 15%" },
-          { src: bannerVizzanoSandalia, alt: "Vizzano — sandália dourada", position: "50% 55%" },
-        ]}
-      />
+      {banners.length > 0 ? (
+        <BannerCarousel banners={banners} />
+      ) : brand ? (
+        <div
+          className="rounded-2xl overflow-hidden flex items-center justify-between gap-6 px-8 py-10"
+          style={{ background: `linear-gradient(120deg, ${brand.primary}, color-mix(in oklch, ${brand.primary} 65%, black))` }}
+        >
+          <div className="text-white min-w-0">
+            <p className="opacity-80" style={{ fontSize: '0.72rem', letterSpacing: '0.12em', textTransform: 'uppercase', fontWeight: 500 }}>Catálogo</p>
+            <p style={{ fontSize: '1.6rem', fontWeight: 700, letterSpacing: '-0.02em' }}>{brand.name}</p>
+            <p className="opacity-90" style={{ fontSize: '0.9rem' }}>{brand.tagline}</p>
+          </div>
+          <div className="bg-white rounded-xl px-6 py-3 h-16 flex items-center justify-center shrink-0">
+            {brand.logo ? (
+              <img src={brand.logo} alt={brand.name} className="max-h-10 w-auto object-contain" />
+            ) : (
+              <span className="text-neutral-900 tracking-[0.25em]" style={{ fontWeight: 700 }}>{brand.name.toUpperCase()}</span>
+            )}
+          </div>
+        </div>
+      ) : null}
 
       {/* Header + Controls */}
       <div className="flex items-center gap-3 flex-wrap">
@@ -754,7 +771,7 @@ export function CatalogPage({ onNavigate, externalFilters, onExternalFiltersChan
           <div className="flex-1 min-w-0">
             <p className="text-foreground" style={{ fontSize: '0.82rem', fontWeight: 600 }}>Busca por imagem · produtos semelhantes</p>
             <p className="text-muted-foreground truncate" style={{ fontSize: '0.72rem' }}>
-              {imageQuery.brands.length === new Set(products.map(p => p.line)).size ? 'Todas as marcas' : imageQuery.brands.join(', ')} · ordenado por similaridade
+              {imageQuery.brands.length === new Set(scopedProducts.map(p => p.line)).size ? 'Todas as marcas' : imageQuery.brands.join(', ')} · ordenado por similaridade
             </p>
           </div>
           <button onClick={clearImageSearch} className="px-3 py-1.5 rounded-md text-primary hover:bg-primary/10" style={{ fontSize: '0.75rem', fontWeight: 600 }}>
@@ -810,7 +827,7 @@ export function CatalogPage({ onNavigate, externalFilters, onExternalFiltersChan
       <ImageSearchDialog
         open={imageDialogOpen}
         imageUrl={uploadUrl}
-        brands={Array.from(new Set(products.map(p => p.line)))}
+        brands={Array.from(new Set(scopedProducts.map(p => p.line)))}
         onCancel={() => { setImageDialogOpen(false); if (!imageQuery) setUploadUrl(null); }}
         onSearch={runImageSearch}
       />
