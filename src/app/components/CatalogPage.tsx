@@ -3,7 +3,7 @@ import { toast } from "sonner";
 import {
   Search, Filter, Grid3X3, List, Heart, Star, ShoppingCart,
   X, Package2, Zap, Check, Plus, Store, UserCheck, ScanSearch, Loader2,
-  MoreHorizontal, Share2, Footprints, Droplets, ShoppingBag,
+  MoreHorizontal, ShoppingBag, Sparkles, Leaf, ShieldCheck, Recycle,
 } from "lucide-react";
 import { products, Product, formatCurrency, Client } from "../data/mockData";
 import { ImageSearchDialog } from "./ImageSearchDialog";
@@ -364,14 +364,6 @@ function ProductCard({ product, onOrder, onQuickBuy, onOpenDetail, onToggleFav, 
 }
 
 
-const colorDot: Record<string, string> = {
-  Preto: '#111', Branco: '#fff', Azul: '#2563eb', Navy: '#1e3a8a', Vermelho: '#dc2626',
-  Marrom: '#7c4a2a', Denim: '#3b6ea5', Cinza: '#6b7280', Verde: '#16a34a',
-  Amarelo: '#facc15', Rosa: '#ec4899', Bege: '#d6c2a3',
-};
-
-const dotOf = (c: string) => colorDot[Object.keys(colorDot).find(k => c.toLowerCase().startsWith(k.toLowerCase())) ?? ''] || '#94a3b8';
-
 function fakeEan(p: Product) {
   let h = 7;
   for (const ch of p.id + p.reference) h = (h * 31 + ch.charCodeAt(0)) % 1000000007;
@@ -381,11 +373,18 @@ function fakeEan(p: Product) {
 function Spec({ label, value }: { label: string; value: string }) {
   return (
     <div className="border-b border-border pb-2">
-      <p className="text-muted-foreground uppercase" style={{ fontSize: '0.6rem', letterSpacing: '0.04em' }}>{label}</p>
-      <p className="text-foreground mt-0.5" style={{ fontSize: '0.8rem' }}>{value || '-'}</p>
+      <p className="text-muted-foreground" style={{ fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{label}</p>
+      <p className="text-foreground mt-0.5" style={{ fontSize: '0.85rem', fontWeight: 500 }}>{value || '-'}</p>
     </div>
   );
 }
+
+const diffInfo: Record<string, { icon: React.ComponentType<{ className?: string }>; text: string }> = {
+  'Conforto': { icon: Sparkles, text: 'Palmilha com espuma super macia que garante maciez e bem-estar ao caminhar.' },
+  'Vegano': { icon: Leaf, text: 'Materiais de origem não animal, produzidos com mais cuidado com o meio ambiente.' },
+  'Antibacteriano': { icon: ShieldCheck, text: 'Forração que absorve a umidade dos pés e reduz a propagação de bactérias.' },
+  'Reciclável': { icon: Recycle, text: 'Componentes pensados para reaproveitamento e menor impacto ambiental.' },
+};
 
 function ProductDetailModal({ product, scoped, favoriteIds, onClose, onAddGrade, onToggleFav }: {
   product: Product; scoped: Product[]; favoriteIds: Set<string>; onClose: () => void;
@@ -393,15 +392,25 @@ function ProductDetailModal({ product, scoped, favoriteIds, onClose, onAddGrade,
   onToggleFav: (p: Product) => void;
 }) {
   const [cur, setCur] = useState(product);
-  const [activeImg, setActiveImg] = useState(0);
-  const [color, setColor] = useState(product.colors[0]);
+  const [tab, setTab] = useState<'cores' | 'angulos'>('cores');
+  const [thumb, setThumb] = useState(0);
   const [moreInfo, setMoreInfo] = useState(false);
+  const [gradeOpen, setGradeOpen] = useState(false);
   const [listOpen, setListOpen] = useState(false);
   const [listSearch, setListSearch] = useState('');
   const [gradeFor, setGradeFor] = useState<Product | null>(null);
 
-  const goTo = (p: Product) => { setCur(p); setActiveImg(0); setColor(p.colors[0]); setMoreInfo(false); setListOpen(false); };
-  const images = cur.images?.length ? cur.images : [cur.image];
+  const goTo = (p: Product) => { setCur(p); setThumb(0); setTab('cores'); setMoreInfo(false); setGradeOpen(false); setListOpen(false); setGradeFor(null); };
+  const baseImages = cur.images?.length ? cur.images : [cur.image];
+  // Sem outras cores/ângulos cadastrados, repete a imagem para preencher a coluna.
+  const thumbs: { img: string; label: string }[] = tab === 'cores'
+    ? (cur.colors.length > 1
+        ? cur.colors.map((c, i) => ({ img: baseImages[i % baseImages.length], label: c }))
+        : Array.from({ length: 5 }, () => ({ img: baseImages[0], label: cur.colors[0] ?? '' })))
+    : Array.from({ length: 5 }, (_, i) => ({ img: baseImages[i % baseImages.length], label: `Ângulo ${i + 1}` }));
+  const safeThumb = Math.min(thumb, thumbs.length - 1);
+  const mainImg = thumbs[safeThumb].img;
+  const color = tab === 'cores' ? thumbs[safeThumb].label : cur.colors[0];
   const isFav = favoriteIds.has(cur.id);
   const related = scoped
     .filter(p => p.id !== cur.id && p.category === cur.category)
@@ -413,91 +422,130 @@ function ProductDetailModal({ product, scoped, favoriteIds, onClose, onAddGrade,
   const sizes = Object.keys(cur.grades).map(Number).sort((a, b) => a - b);
   const isLaunch = getAttr(cur, 'lancamento').includes('Lançamento do mês');
   const isTop = cur.soldUnits > 900;
-  const sku = `${cur.reference} · ${cur.line}`;
+  const diffs = Array.from(new Set([...getAttr(cur, 'diferenciais'), 'Conforto', 'Antibacteriano'])).filter(d => diffInfo[d]).slice(0, 3);
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-center bg-black/70" onClick={onClose}>
-      <div className="relative bg-secondary/40 w-full max-w-3xl h-full flex flex-col overflow-hidden" style={{ background: 'var(--background)' }} onClick={e => e.stopPropagation()}>
-        <div className="flex items-center justify-between px-4 h-12 border-b border-border bg-card flex-shrink-0">
-          <button onClick={onClose} className="text-primary p-1 -ml-1" aria-label="Fechar"><X className="w-5 h-5" /></button>
-          <p className="text-foreground" style={{ fontSize: '0.85rem', fontWeight: 600 }}>{cur.line}</p>
-          <button onClick={() => setListOpen(true)} className="text-primary p-1" aria-label="Produtos relacionados"><MoreHorizontal className="w-5 h-5" /></button>
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70" onClick={onClose}>
+      <div className="relative bg-card border border-border rounded-2xl w-full max-w-4xl max-h-[90vh] overflow-hidden shadow-2xl flex flex-col" onClick={e => e.stopPropagation()}>
+        <div className="flex items-center justify-between px-5 py-3 border-b border-border">
+          <p className="text-muted-foreground" style={{ fontSize: '0.72rem', fontWeight: 500, letterSpacing: '0.06em', textTransform: 'uppercase' }}>{cur.line} · {cur.reference}</p>
+          <div className="flex items-center gap-1">
+            <button onClick={() => setListOpen(true)} className="text-muted-foreground hover:text-foreground p-1" aria-label="Produtos relacionados"><MoreHorizontal className="w-4 h-4" /></button>
+            <button onClick={onClose} className="text-muted-foreground hover:text-foreground p-1" aria-label="Fechar"><X className="w-4 h-4" /></button>
+          </div>
         </div>
 
-        <div className="flex-1 overflow-y-auto p-3 space-y-3">
-          <div className="grid grid-cols-[1fr_120px] gap-3">
-            {/* Galeria */}
-            <div className="relative bg-white rounded-lg border border-border aspect-[4/3] overflow-hidden">
-              <img src={images[activeImg]} alt={cur.name} className="absolute inset-0 w-full h-full object-contain p-6" />
-              <div className="absolute top-3 right-3 flex flex-col items-end gap-1.5">
-                {isLaunch && <span className="px-2 py-0.5 rounded bg-sky-50 text-sky-900 flex items-center gap-1.5" style={{ fontSize: '0.58rem', fontWeight: 600 }}><span className="w-1.5 h-1.5 rounded-full bg-amber-400" />LANÇAMENTO</span>}
-                {isTop && <span className="px-2 py-0.5 rounded bg-sky-50 text-sky-900" style={{ fontSize: '0.58rem', fontWeight: 600 }}>MAIS VENDIDOS</span>}
-                <span className="w-8 h-8 rounded-full bg-primary text-primary-foreground flex items-center justify-center"><Footprints className="w-4 h-4" /></span>
-                <span className="w-8 h-8 rounded-full bg-primary text-primary-foreground flex items-center justify-center"><Droplets className="w-4 h-4" /></span>
+        <div className="flex-1 overflow-y-auto">
+          {/* Galeria + miniaturas */}
+          <div className="p-4 grid grid-cols-[1fr_96px] gap-4 bg-gray-50">
+            <div>
+              <div className="relative w-full pt-[62%] bg-white rounded-xl overflow-hidden">
+                <img src={mainImg} alt={cur.name} className="absolute inset-0 w-full h-full object-contain p-4" />
+                <div className="absolute top-3 right-3 flex flex-col items-end gap-1.5">
+                  {isLaunch && <span className="px-2 py-0.5 rounded-full bg-primary/15 text-primary" style={{ fontSize: '0.62rem', fontWeight: 600 }}>Lançamento</span>}
+                  {isTop && <span className="px-2 py-0.5 rounded-full bg-secondary text-foreground" style={{ fontSize: '0.62rem', fontWeight: 600 }}>Mais vendidos</span>}
+                </div>
+                <button onClick={() => onToggleFav(cur)} aria-label="Favoritar"
+                  className={`absolute top-3 left-3 p-1.5 rounded-full border transition-colors ${isFav ? 'bg-red-50 border-red-200 text-red-400' : 'bg-white/80 border-gray-200 text-gray-400 hover:text-red-400'}`}>
+                  <Heart className={`w-3.5 h-3.5 ${isFav ? 'fill-red-400' : ''}`} />
+                </button>
               </div>
-              {images.length > 1 && (
-                <div className="absolute bottom-2 inset-x-0 flex justify-center gap-1.5">
-                  {images.map((_, i) => (
-                    <button key={i} onClick={() => setActiveImg(i)} className={`w-1.5 h-1.5 rounded-full ${i === activeImg ? 'bg-foreground/70' : 'bg-foreground/20'}`} aria-label={`Imagem ${i + 1}`} />
+              <div className="flex justify-center mt-2.5">
+                <div className="inline-flex rounded-md overflow-hidden border border-border bg-card" style={{ fontSize: '0.72rem', fontWeight: 600 }}>
+                  {(['cores', 'angulos'] as const).map(t => (
+                    <button key={t} onClick={() => { setTab(t); setThumb(0); }}
+                      className={`px-3 py-1 ${tab === t ? 'bg-primary text-primary-foreground' : 'text-primary'}`}>
+                      {t === 'cores' ? 'Cores' : 'Ângulos'}
+                    </button>
                   ))}
                 </div>
-              )}
-            </div>
-
-            {/* Ranking */}
-            <div className="bg-card rounded-lg border border-border p-2.5 flex flex-col">
-              <p className="text-foreground" style={{ fontSize: '0.8rem', fontWeight: 600 }}>Ranking</p>
-              <div className="flex-1 space-y-2 mt-1.5">
-                {ranking.map(p => (
-                  <button key={p.id} onClick={() => goTo(p)} className="block w-full text-center">
-                    <img src={p.image} alt={p.name} className="w-full h-12 object-contain" />
-                    <span className="block text-muted-foreground truncate" style={{ fontSize: '0.5rem' }}>{p.reference}</span>
-                  </button>
+              </div>
+              <div className="flex justify-center gap-1.5 mt-2">
+                {thumbs.map((_, i) => (
+                  <button key={i} onClick={() => setThumb(i)} aria-label={`Imagem ${i + 1}`}
+                    className={`w-1.5 h-1.5 rounded-full ${i === safeThumb ? 'bg-foreground/70' : 'bg-foreground/20'}`} />
                 ))}
               </div>
-              <button onClick={() => setListOpen(true)} className="mt-2 text-primary underline underline-offset-2 text-left" style={{ fontSize: '0.62rem', fontWeight: 600, letterSpacing: '0.03em' }}>MAIS DETALHES</button>
+            </div>
+            <div className="flex flex-col gap-2 overflow-y-auto" style={{ maxHeight: 330 }}>
+              {thumbs.map((t, i) => (
+                <button key={i} onClick={() => setThumb(i)} title={t.label}
+                  className={`flex-shrink-0 w-full h-16 bg-white rounded-lg border-2 transition-colors ${i === safeThumb ? 'border-primary' : 'border-transparent hover:border-border'}`}>
+                  <img src={t.img} alt={t.label} className="w-full h-full object-contain p-1" />
+                </button>
+              ))}
             </div>
           </div>
 
-          {/* Informações + preço */}
-          <div className="bg-card rounded-lg border border-border p-4">
-            <div className="flex items-start justify-between gap-3">
-              <div className="min-w-0">
-                <p className="text-foreground" style={{ fontSize: '0.72rem' }}>{cur.reference}</p>
-                <p className="text-muted-foreground" style={{ fontSize: '0.72rem' }}>{cur.name}</p>
+          {/* Título, descrição, adicionar e preços */}
+          <div className="p-5 grid grid-cols-1 md:grid-cols-[1fr_auto_240px] gap-5">
+            <div>
+              <h2 className="text-foreground uppercase" style={{ fontSize: '1.1rem', fontWeight: 700, letterSpacing: '-0.01em' }}>{cur.name}</h2>
+              <p className="text-muted-foreground mt-0.5" style={{ fontSize: '0.78rem' }}>{cur.reference} · Cor: <span className="text-foreground">{color}</span></p>
+              <div className="flex items-center gap-3 mt-2">
+                <StarRating rating={cur.rating} />
+                <span className="text-muted-foreground" style={{ fontSize: '0.75rem' }}>{cur.soldUnits.toLocaleString('pt-BR')} vendidos</span>
               </div>
-              <div className="flex items-center gap-3 text-primary flex-shrink-0">
-                <button aria-label="Compartilhar" onClick={() => toast.success('Link do produto copiado')}><Share2 className="w-4.5 h-4.5" /></button>
-                <button aria-label="Favoritar" onClick={() => onToggleFav(cur)}><Star className={`w-4.5 h-4.5 ${isFav ? 'fill-primary' : ''}`} /></button>
+              <p className="text-foreground mt-3" style={{ fontSize: '0.85rem', lineHeight: 1.6 }}>{cur.description}</p>
+            </div>
+            <div className="hidden md:block w-px bg-border" />
+            <div>
+              <button onClick={() => setGradeOpen(v => !v)} disabled={cur.availability === 'esgotado'}
+                className="w-full flex items-center justify-center gap-2 py-2.5 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors disabled:opacity-40"
+                style={{ fontSize: '0.85rem', fontWeight: 700 }}>
+                <Plus className="w-4 h-4" /> ADICIONAR
+              </button>
+              <div className="flex items-end justify-between mt-3">
+                <div>
+                  <p className="text-muted-foreground" style={{ fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Preço</p>
+                  <p className="text-foreground mono" style={{ fontSize: '1.4rem', fontWeight: 700, letterSpacing: '-0.02em' }}>{formatCurrency(cur.price)}</p>
+                  <p className="text-primary" style={{ fontSize: '0.62rem', fontWeight: 600 }}>+ IVA</p>
+                </div>
+                <div className="text-right">
+                  <p className="text-muted-foreground" style={{ fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Preço PDV</p>
+                  <p className="text-muted-foreground mono" style={{ fontSize: '1.1rem', fontWeight: 600 }}>{formatCurrency(cur.priceRetail)}</p>
+                </div>
               </div>
             </div>
-            <div className="grid grid-cols-2 gap-4 mt-4">
-              <div>
-                <p className="text-muted-foreground uppercase" style={{ fontSize: '0.58rem', letterSpacing: '0.04em' }}>Preço</p>
-                <p className="text-foreground mono mt-1" style={{ fontSize: '1.7rem', lineHeight: 1 }}><span style={{ fontSize: '0.6rem' }}>R$ </span>{cur.price.toFixed(2).replace('.', ',')}</p>
-                <p className="text-primary mt-1" style={{ fontSize: '0.6rem', fontWeight: 600 }}>+ IVA</p>
-              </div>
-              <div>
-                <p className="text-muted-foreground uppercase" style={{ fontSize: '0.58rem', letterSpacing: '0.04em' }}>Sugestão PDV</p>
-                <p className="text-muted-foreground mono mt-1" style={{ fontSize: '1.7rem', lineHeight: 1 }}><span style={{ fontSize: '0.6rem' }}>R$ </span>{cur.priceRetail.toFixed(2).replace('.', ',')}</p>
-              </div>
+          </div>
+
+          {/* Diferenciais */}
+          {diffs.length > 0 && (
+            <div className="px-5 pb-5 grid grid-cols-1 sm:grid-cols-3 gap-4">
+              {diffs.map(d => {
+                const I = diffInfo[d].icon;
+                return (
+                  <div key={d} className="text-center px-2">
+                    <span className="inline-flex w-11 h-11 rounded-full bg-primary/10 text-primary items-center justify-center"><I className="w-5 h-5" /></span>
+                    <p className="text-foreground mt-2" style={{ fontSize: '0.85rem', fontWeight: 600 }}>{d}</p>
+                    <p className="text-muted-foreground mt-1" style={{ fontSize: '0.75rem', lineHeight: 1.5 }}>{diffInfo[d].text}</p>
+                  </div>
+                );
+              })}
             </div>
-            <p className="mt-4 text-muted-foreground" style={{ fontSize: '0.72rem' }}>Cor: <span className="text-foreground">{color}</span></p>
-            <div className="flex flex-wrap gap-2 mt-2">
-              {cur.colors.map(c => (
-                <button key={c} onClick={() => setColor(c)} title={c} aria-label={c}
-                  className={`w-9 h-9 rounded-md border flex items-center justify-center ${color === c ? 'border-foreground/60' : 'border-border'}`}>
-                  <span className="w-5 h-5 rounded-full border border-border" style={{ background: dotOf(c) }} />
+          )}
+
+          {/* Ranking */}
+          <div className="px-5 pb-5">
+            <div className="flex items-center justify-between mb-2">
+              <p className="text-muted-foreground" style={{ fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Ranking</p>
+              <button onClick={() => setListOpen(true)} className="text-primary underline underline-offset-2" style={{ fontSize: '0.7rem', fontWeight: 600 }}>MAIS DETALHES</button>
+            </div>
+            <div className="grid grid-cols-3 gap-3">
+              {ranking.map(p => (
+                <button key={p.id} onClick={() => goTo(p)} className="bg-white border border-border rounded-lg p-2 text-center hover:border-primary transition-colors">
+                  <img src={p.image} alt={p.name} className="w-full h-16 object-contain" />
+                  <span className="block text-muted-foreground mt-1" style={{ fontSize: '0.65rem' }}>{p.reference}</span>
                 </button>
               ))}
             </div>
           </div>
 
           {/* Ficha técnica */}
-          <div className="bg-card rounded-lg border border-border p-4">
+          <div className="px-5 pb-5">
             <div className="flex items-center justify-between mb-3">
-              <p className="text-foreground" style={{ fontSize: '1rem', fontWeight: 500 }}>Ficha Técnica</p>
-              <button onClick={() => setMoreInfo(v => !v)} className="text-primary underline underline-offset-2" style={{ fontSize: '0.66rem', fontWeight: 600, letterSpacing: '0.03em' }}>
+              <p className="text-foreground" style={{ fontSize: '1rem', fontWeight: 700 }}>Ficha Técnica</p>
+              <button onClick={() => setMoreInfo(v => !v)} className="text-primary underline underline-offset-2" style={{ fontSize: '0.7rem', fontWeight: 600 }}>
                 {moreInfo ? 'MENOS INFORMAÇÕES' : 'MAIS INFORMAÇÕES'}
               </button>
             </div>
@@ -529,44 +577,45 @@ function ProductDetailModal({ product, scoped, favoriteIds, onClose, onAddGrade,
                 <Spec label="Previsão de faturamento" value={attr('faturamento')} />
               </>)}
             </div>
-            <p className="text-muted-foreground mt-4" style={{ fontSize: '0.78rem', lineHeight: 1.5 }}>{cur.description}</p>
           </div>
         </div>
 
-        <div className="border-t border-border bg-card flex-shrink-0 max-h-[45vh] overflow-y-auto">
-          <GradeInline key={cur.id} product={cur} onAdd={(q) => onAddGrade(cur, q)} />
-        </div>
+        {gradeOpen && (
+          <div className="border-t border-border max-h-[45%] overflow-y-auto">
+            <GradeInline key={cur.id} product={cur} onAdd={(q) => onAddGrade(cur, q)} />
+          </div>
+        )}
 
         {/* Painel Produtos (n) */}
         {listOpen && (
           <div className="absolute inset-0 z-10 flex">
-            <div className="w-[78%] max-w-sm bg-card h-full flex flex-col shadow-2xl">
+            <div className="w-[78%] max-w-sm bg-card h-full flex flex-col shadow-2xl border-r border-border">
               <div className="flex items-center justify-between px-4 h-12 border-b border-border flex-shrink-0">
-                <button onClick={() => { setListOpen(false); setGradeFor(null); }} className="text-primary p-1 -ml-1" aria-label="Fechar lista"><X className="w-5 h-5" /></button>
-                <p className="text-foreground" style={{ fontSize: '0.9rem', fontWeight: 600 }}>Produtos({listItems.length})</p>
-                <MoreHorizontal className="w-5 h-5 text-primary" />
+                <button onClick={() => { setListOpen(false); setGradeFor(null); }} className="text-muted-foreground hover:text-foreground p-1 -ml-1" aria-label="Fechar lista"><X className="w-4 h-4" /></button>
+                <p className="text-foreground" style={{ fontSize: '0.9rem', fontWeight: 700 }}>Produtos({listItems.length})</p>
+                <span className="w-6" />
               </div>
               <div className="px-3 py-3 border-b border-border flex-shrink-0">
                 <div className="relative">
                   <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
                   <input value={listSearch} onChange={e => setListSearch(e.target.value)} placeholder="Buscar"
-                    className="w-full pl-8 pr-3 py-2 rounded-md bg-secondary/50 border border-border outline-none focus:border-primary" style={{ fontSize: '0.8rem' }} />
+                    className="w-full pl-8 pr-3 py-2 rounded-md bg-secondary/40 border border-border text-foreground outline-none focus:border-primary" style={{ fontSize: '0.78rem' }} />
                 </div>
               </div>
               <div className="flex-1 overflow-y-auto">
                 {listItems.map(p => (
                   <div key={p.id} className="px-4 py-4 border-b border-border">
                     <div className="flex items-start gap-3">
-                      <button onClick={() => goTo(p)} className="w-16 h-12 flex-shrink-0"><img src={p.image} alt={p.name} className="w-full h-full object-contain" /></button>
+                      <button onClick={() => goTo(p)} className="w-16 h-12 flex-shrink-0 bg-white rounded"><img src={p.image} alt={p.name} className="w-full h-full object-contain" /></button>
                       <button onClick={() => goTo(p)} className="flex-1 min-w-0 text-left text-foreground" style={{ fontSize: '0.78rem', fontWeight: 600 }}>
                         {p.reference} - {p.name.replace(/ (Feminino|Masculino) .*/, '')} - {p.colors[0]}
                       </button>
                       <div className="flex flex-col items-end gap-1 flex-shrink-0">
-                        <div className="flex items-center gap-2 text-primary">
-                          <button aria-label="Grade" onClick={() => setGradeFor(gradeFor?.id === p.id ? null : p)}><ShoppingBag className="w-4 h-4" /></button>
-                          <button aria-label="Favoritar" onClick={() => onToggleFav(p)}><Star className={`w-4 h-4 ${favoriteIds.has(p.id) ? 'fill-primary' : ''}`} /></button>
+                        <div className="flex items-center gap-2 text-muted-foreground">
+                          <button aria-label="Grade" className="hover:text-primary" onClick={() => setGradeFor(gradeFor?.id === p.id ? null : p)}><ShoppingBag className="w-4 h-4" /></button>
+                          <button aria-label="Favoritar" className={favoriteIds.has(p.id) ? 'text-red-400' : 'hover:text-red-400'} onClick={() => onToggleFav(p)}><Heart className={`w-4 h-4 ${favoriteIds.has(p.id) ? 'fill-red-400' : ''}`} /></button>
                         </div>
-                        <span className="text-foreground mono" style={{ fontSize: '0.95rem', fontWeight: 600 }}><span style={{ fontSize: '0.55rem' }}>R$ </span>{p.price.toFixed(2).replace('.', ',')}</span>
+                        <span className="text-foreground mono" style={{ fontSize: '0.9rem', fontWeight: 700 }}>{formatCurrency(p.price)}</span>
                       </div>
                     </div>
                     <p className="text-foreground mt-3" style={{ fontSize: '0.78rem' }}>{p.name}</p>
