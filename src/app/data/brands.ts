@@ -5,6 +5,8 @@ import molecaLogo from "../../assets/beira-rio/marcas/moleca.png";
 import molekinhaLogo from "../../assets/beira-rio/marcas/molekinha.png";
 import molekinhoLogo from "../../assets/beira-rio/marcas/molekinho.png";
 import bannerMoleca from "../../assets/beira-rio/banner-moleca.webp";
+import bannerMolecaChapeu from "../../assets/beira-rio/banner-moleca-chapeu.webp";
+import bannerMolecaFranja from "../../assets/beira-rio/banner-moleca-franja.webp";
 import bannerMolecaAna from "../../assets/beira-rio/banner-moleca-ana-castela.webp";
 import bannerVizzanoBolsa from "../../assets/beira-rio/banner-vizzano-bolsa.webp";
 import bannerVizzanoSandalia from "../../assets/beira-rio/banner-vizzano-sandalia.webp";
@@ -54,10 +56,12 @@ export const brands: Brand[] = [
   {
     id: "moleca", name: "Moleca", line: "Moleca", logo: molecaLogo,
     tagline: "Atitude e cor para o dia a dia",
-    primary: "oklch(0.5 0.2 5)", primaryForeground: "oklch(1 0 0)",
+    primary: "#d22d76", primaryForeground: "oklch(1 0 0)",
     banners: [
       { src: bannerMoleca, alt: "Moleca & Ana Castela", position: "50% 22%", heroPosition: "50% 25%" },
       { src: bannerMolecaAna, alt: "Moleca — Ana Castela", position: "50% 20%" },
+      { src: bannerMolecaChapeu, alt: "Moleca — coleção", position: "50% 30%" },
+      { src: bannerMolecaFranja, alt: "Moleca — coleção festa", position: "50% 30%" },
     ],
   },
   {
