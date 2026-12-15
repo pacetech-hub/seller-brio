@@ -249,14 +249,12 @@ export function TopBar({ title, subtitle, profile, currentView, notifications = 
           { icon: BarChart3, label: 'Meus Indicadores', view: 'dashboard' as View },
           { icon: Store, label: 'Carteira de Clientes', view: 'clients' as View },
           ...(selectedClient ? [{ icon: Package2, label: 'Catálogo', view: 'catalog' as View }] : []),
-          { icon: Boxes, label: 'Estoque', view: 'industry-stock' as View },
           { icon: Sparkles, label: 'Marketing IA', view: 'marketing' as View },
           { icon: Shield, label: 'Permissões', view: 'permissions' as View },
         ]
       : [
           { icon: BarChart3, label: 'Indicadores', view: 'dashboard' },
           { icon: Package2, label: 'Catálogo', view: 'catalog' },
-          { icon: Boxes, label: 'Meu Estoque', view: 'stock' },
           { icon: Sparkles, label: 'Marketing IA', view: 'marketing' },
           { icon: Shield, label: 'Permissões', view: 'permissions' },
         ];
