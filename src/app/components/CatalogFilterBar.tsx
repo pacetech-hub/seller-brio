@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { ChevronDown, ChevronLeft, ChevronRight, X } from "lucide-react";
+import { ChevronDown, ChevronLeft, ChevronRight, Search, X } from "lucide-react";
 import { products, formatCurrency } from "../data/mockData";
 import { attrOptions, getAttr, type AttrKey } from "../data/filterAttributes";
 import {
@@ -31,9 +31,32 @@ const maisItems: { key: AttrKey; label: string }[] = [
   { key: "construcao", label: "Construção" },
 ];
 
+const norm = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+const SEARCH_MIN = 6; // a partir de quantas opções o campo de busca aparece
+
+function FilterSearch({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
+  return (
+    <div className="px-5 pt-4 pb-2">
+      <div className="relative">
+        <span className="absolute -top-2 left-3 px-1 bg-card text-muted-foreground" style={{ fontSize: "0.68rem" }}>Filtrar {label}</span>
+        <input
+          type="text"
+          value={value}
+          onChange={e => onChange(e.target.value)}
+          placeholder={`Digite para filtrar`}
+          className="w-full px-3 py-2.5 pr-9 rounded-lg border border-border bg-card text-foreground outline-none focus:border-primary"
+          style={{ fontSize: "0.85rem" }}
+        />
+        <Search className="w-4 h-4 text-muted-foreground absolute right-3 top-1/2 -translate-y-1/2" />
+      </div>
+    </div>
+  );
+}
+
 export function CatalogFilterBar({ filters, onChange, scopeLines }: Props) {
   const [open, setOpen] = useState<{ tab: TabId; x: number } | null>(null);
   const [sub, setSub] = useState<AttrKey | null>(null);
+  const [query, setQuery] = useState("");
   const barRef = useRef<HTMLDivElement>(null);
 
   const scoped = scopeLines ? products.filter(p => scopeLines.includes(p.line)) : products;
@@ -55,13 +78,14 @@ export function CatalogFilterBar({ filters, onChange, scopeLines }: Props) {
   ];
 
   const toggleTab = (id: TabId, el: HTMLElement) => {
+    setQuery("");
     if (open?.tab === id) { setOpen(null); setSub(null); return; }
     const bar = barRef.current!.getBoundingClientRect();
     const r = el.getBoundingClientRect();
     setSub(null);
     setOpen({ tab: id, x: r.left + r.width / 2 - bar.left });
   };
-  const close = () => { setOpen(null); setSub(null); };
+  const close = () => { setOpen(null); setSub(null); setQuery(""); };
 
   const toggleAttr = (key: AttrKey, value: string) => {
     const cur = filters.attrs[key] ?? [];
@@ -77,7 +101,7 @@ export function CatalogFilterBar({ filters, onChange, scopeLines }: Props) {
     const sel = filters.attrs[k] ?? [];
     return (
       <div className="py-1">
-        {attrOptions[k].filter(o => counts.has(o)).map(o => (
+        {attrOptions[k].filter(o => counts.has(o) && norm(o).includes(norm(query))).map(o => (
           <label key={o} className="flex items-center gap-3 px-5 py-2.5 cursor-pointer hover:bg-secondary/50 text-foreground" style={{ fontSize: "0.85rem" }}>
             <input type="checkbox" checked={sel.includes(o)} onChange={() => toggleAttr(k, o)} className="accent-primary w-4 h-4" />
             <span className="flex-1">{o}</span>
@@ -90,7 +114,7 @@ export function CatalogFilterBar({ filters, onChange, scopeLines }: Props) {
 
   const ChipList = ({ options, value, onPick }: { options: string[]; value: string; onPick: (v: string) => void }) => (
     <div className="py-1">
-      {options.map(o => (
+      {options.filter(o => norm(o).includes(norm(query))).map(o => (
         <button key={o} onClick={() => onPick(o)} className={`w-full flex items-center justify-between px-5 py-2.5 text-left hover:bg-secondary/50 ${value === o ? "text-primary" : "text-foreground"}`} style={{ fontSize: "0.85rem", fontWeight: value === o ? 600 : 400 }}>
           {o}
           {value === o && <span className="w-2 h-2 rounded-full bg-primary" />}
@@ -111,25 +135,29 @@ export function CatalogFilterBar({ filters, onChange, scopeLines }: Props) {
     </div>
   );
 
+  const attrAvail = (k: AttrKey) => attrOptions[k].filter(o => scoped.some(p => getAttr(p, k).includes(o))).length;
+  const searchFor = (label: string, n: number) =>
+    n >= SEARCH_MIN ? <FilterSearch key="fs" label={label} value={query} onChange={setQuery} /> : null;
+
   const renderPanel = () => {
     if (!open) return null;
     switch (open.tab) {
       case "categoria":
-        return (<><Header title="Categoria" onClear={() => clearAttr("categoria")} /><AttrList k="categoria" /></>);
+        return (<><Header title="Categoria" onClear={() => clearAttr("categoria")} />{searchFor("categoria", attrAvail("categoria"))}<AttrList k="categoria" /></>);
       case "lancamentos":
-        return (<><Header title="Lançamentos" onClear={() => clearAttr("lancamento")} /><AttrList k="lancamento" /></>);
+        return (<><Header title="Lançamentos" onClear={() => clearAttr("lancamento")} />{searchFor("lançamento", attrAvail("lancamento"))}<AttrList k="lancamento" /></>);
       case "diferenciais":
-        return (<><Header title="Diferenciais" onClear={() => clearAttr("diferenciais")} /><AttrList k="diferenciais" /></>);
+        return (<><Header title="Diferenciais" onClear={() => clearAttr("diferenciais")} />{searchFor("diferencial", attrAvail("diferenciais"))}<AttrList k="diferenciais" /></>);
       case "estilos":
-        return (<><Header title="Estilos" onClear={() => onChange({ ...filters, category: "Todos" })} /><ChipList options={categories} value={filters.category} onPick={c => onChange({ ...filters, category: c })} /></>);
+        return (<><Header title="Estilos" onClear={() => onChange({ ...filters, category: "Todos" })} />{searchFor("estilo", categories.length)}<ChipList options={categories} value={filters.category} onPick={c => onChange({ ...filters, category: c })} /></>);
       case "linhas":
-        return (<><Header title="Linhas" onClear={() => onChange({ ...filters, line: "Todos" })} /><ChipList options={visibleLines} value={filters.line} onPick={l => onChange({ ...filters, line: l })} /></>);
+        return (<><Header title="Linhas" onClear={() => onChange({ ...filters, line: "Todos" })} />{searchFor("linha", visibleLines.length)}<ChipList options={visibleLines} value={filters.line} onPick={l => onChange({ ...filters, line: l })} /></>);
       case "cores":
         return (
           <>
-            <Header title="Cores" onClear={() => onChange({ ...filters, colors: [] })} />
+            <Header title="Cores" onClear={() => onChange({ ...filters, colors: [] })} />{searchFor("cor", allColors.length)}
             <div className="p-5 grid grid-cols-6 gap-3">
-              {allColors.map(c => {
+              {allColors.filter(c => norm(c).includes(norm(query))).map(c => {
                 const active = filters.colors.includes(c);
                 const bg = colorSwatch[c] || "#94a3b8";
                 return (
@@ -147,12 +175,14 @@ export function CatalogFilterBar({ filters, onChange, scopeLines }: Props) {
       case "mais": {
         if (sub) {
           const item = maisItems.find(i => i.key === sub)!;
-          return (<><Header title={item.label} back={() => setSub(null)} onClear={() => clearAttr(sub)} /><AttrList k={sub} /></>);
+          return (<><Header title={item.label} back={() => { setSub(null); setQuery(""); }} onClear={() => clearAttr(sub)} />{searchFor(item.label.toLowerCase(), attrAvail(sub))}<AttrList k={sub} /></>);
         }
         return (
           <>
             <Header title={`Mais (${maisItems.length + 2})`} onClear={clearAll} />
+            <FilterSearch key="fs" label="filtro" value={query} onChange={setQuery} />
             <div>
+              {!query && (<>
               <div className="px-5 py-3.5 border-b border-border">
                 <p className="text-foreground" style={{ fontSize: "0.85rem", fontWeight: 500 }}>Tabela de Preços</p>
                 <select
@@ -173,8 +203,9 @@ export function CatalogFilterBar({ filters, onChange, scopeLines }: Props) {
                 <input type="range" min={priceMin} max={priceMax} value={filters.priceRange[1]}
                   onChange={e => onChange({ ...filters, priceRange: [priceMin, Number(e.target.value)] })} className="w-full accent-primary" />
               </div>
-              {maisItems.map(i => (
-                <button key={i.key} onClick={() => setSub(i.key)} className="w-full flex items-center justify-between px-5 py-3.5 border-b border-border last:border-b-0 text-left hover:bg-secondary/50">
+              </>)}
+              {maisItems.filter(i => norm(i.label).includes(norm(query))).map(i => (
+                <button key={i.key} onClick={() => { setSub(i.key); setQuery(""); }} className="w-full flex items-center justify-between px-5 py-3.5 border-b border-border last:border-b-0 text-left hover:bg-secondary/50">
                   <span className="text-foreground" style={{ fontSize: "0.85rem", fontWeight: 500 }}>
                     {i.label}
                     {attrCount(i.key) > 0 && <span className="ml-2 px-1.5 rounded-full bg-primary/15 text-primary" style={{ fontSize: "0.62rem", fontWeight: 700 }}>{attrCount(i.key)}</span>}
