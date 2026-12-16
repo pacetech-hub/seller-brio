@@ -463,6 +463,17 @@ function ProductDetailModal({ product, scoped, favoriteIds, onClose, onAddGrade,
                 <span className="text-muted-foreground" style={{ fontSize: '0.75rem' }}>{cur.soldUnits.toLocaleString('pt-BR')} vendidos</span>
               </div>
               <p className="text-foreground mt-3" style={{ fontSize: '0.85rem', lineHeight: 1.6 }}>{cur.description}</p>
+              <div className="flex items-end justify-between mt-4">
+                <div>
+                  <p className="text-muted-foreground" style={{ fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Preço</p>
+                  <p className="text-foreground mono" style={{ fontSize: '1.4rem', fontWeight: 700, letterSpacing: '-0.02em' }}>{fmt(cur.price)}</p>
+                  <p className="text-primary" style={{ fontSize: '0.62rem', fontWeight: 600 }}>+ IVA</p>
+                </div>
+                <div className="text-right">
+                  <p className="text-muted-foreground" style={{ fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Preço PDV</p>
+                  <p className="text-muted-foreground mono" style={{ fontSize: '1.1rem', fontWeight: 600 }}>{fmt(cur.priceRetail)}</p>
+                </div>
+              </div>
               <div className="mt-4">
                 <GradeSelector g={grade} />
               </div>
@@ -474,17 +485,6 @@ function ProductDetailModal({ product, scoped, favoriteIds, onClose, onAddGrade,
                 style={{ fontSize: '0.85rem', fontWeight: 700 }}>
                 <Plus className="w-4 h-4" /> ADICIONAR
               </button>
-              <div className="flex items-end justify-between mt-3">
-                <div>
-                  <p className="text-muted-foreground" style={{ fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Preço</p>
-                  <p className="text-foreground mono" style={{ fontSize: '1.4rem', fontWeight: 700, letterSpacing: '-0.02em' }}>{fmt(cur.price)}</p>
-                  <p className="text-primary" style={{ fontSize: '0.62rem', fontWeight: 600 }}>+ IVA</p>
-                </div>
-                <div className="text-right">
-                  <p className="text-muted-foreground" style={{ fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Preço PDV</p>
-                  <p className="text-muted-foreground mono" style={{ fontSize: '1.1rem', fontWeight: 600 }}>{fmt(cur.priceRetail)}</p>
-                </div>
-              </div>
             </div>
           </div>
 
