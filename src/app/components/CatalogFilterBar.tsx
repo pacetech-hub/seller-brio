@@ -32,13 +32,12 @@ const maisItems: { key: AttrKey; label: string }[] = [
 ];
 
 const norm = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-const SEARCH_MIN = 6; // a partir de quantas opções o campo de busca aparece
 
 function FilterSearch({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
   return (
     <div className="px-5 pt-4 pb-2">
       <div className="relative">
-        <span className="absolute -top-2 left-3 px-1 bg-card text-muted-foreground" style={{ fontSize: "0.68rem" }}>Filtrar {label}</span>
+        <span className="absolute -top-2 left-3 px-1 bg-card text-muted-foreground" style={{ fontSize: "0.68rem" }}>{label ? `Filtrar ${label}` : "Filtrar"}</span>
         <input
           type="text"
           value={value}
@@ -137,7 +136,7 @@ export function CatalogFilterBar({ filters, onChange, scopeLines }: Props) {
 
   const attrAvail = (k: AttrKey) => attrOptions[k].filter(o => scoped.some(p => getAttr(p, k).includes(o))).length;
   const searchFor = (label: string, n: number) =>
-    n >= SEARCH_MIN ? <FilterSearch key="fs" label={label} value={query} onChange={setQuery} /> : null;
+    n > 0 ? <FilterSearch key="fs" label={label} value={query} onChange={setQuery} /> : null;
 
   const renderPanel = () => {
     if (!open) return null;
@@ -180,7 +179,7 @@ export function CatalogFilterBar({ filters, onChange, scopeLines }: Props) {
         return (
           <>
             <Header title={`Mais (${maisItems.length + 2})`} onClear={clearAll} />
-            <FilterSearch key="fs" label="filtro" value={query} onChange={setQuery} />
+            <FilterSearch key="fs" label="" value={query} onChange={setQuery} />
             <div>
               {!query && (<>
               <div className="px-5 py-3.5 border-b border-border">
