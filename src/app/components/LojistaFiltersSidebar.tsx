@@ -27,22 +27,22 @@ export const priceTables = [
 ];
 
 
-const lines = ['Todos', 'Beira Rio', 'Vizzano', 'Moleca', 'Molekinha', 'Molekinho', 'BR Sport', 'Activitta'];
-const categories = ['Todos', 'Sapato', 'Sandália', 'Sapatilha', 'Tamanco', 'Botas', 'Tênis', 'Sapato Casual', 'Bolsas', 'Mocassim', 'Clog'];
+export const lines = ['Todos', 'Beira Rio', 'Vizzano', 'Moleca', 'Molekinha', 'Molekinho', 'BR Sport', 'Activitta'];
+export const categories = ['Todos', 'Sapato', 'Sandália', 'Sapatilha', 'Tamanco', 'Botas', 'Tênis', 'Sapato Casual', 'Bolsas', 'Mocassim', 'Clog'];
 
-const allColors = Array.from(
+export const allColors = Array.from(
   new Set(products.flatMap(p => p.colors))
 ).sort();
 
-const colorSwatch: Record<string, string> = {
+export const colorSwatch: Record<string, string> = {
   Preto: '#111', Branco: '#fff', Azul: '#2563eb', Navy: '#1e3a8a',
   Vermelho: '#dc2626', Marrom: '#7c4a2a', Denim: '#3b6ea5',
   Cinza: '#6b7280', Verde: '#16a34a', Amarelo: '#facc15',
   Rosa: '#ec4899', Bege: '#d6c2a3',
 };
 
-const priceMin = Math.floor(Math.min(...products.map(p => p.price)));
-const priceMax = Math.ceil(Math.max(...products.map(p => p.price)));
+export const priceMin = Math.floor(Math.min(...products.map(p => p.price)));
+export const priceMax = Math.ceil(Math.max(...products.map(p => p.price)));
 
 export const defaultFilters: CatalogFilters = {
   search: '',

@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import { FILTERS_BOTTOM_BAR } from "./lib/filterLayout";
+import { CatalogFilterBar } from "./components/CatalogFilterBar";
 import { Toaster } from "./components/ui/sonner";
 import { LoginPage } from "./components/LoginPage";
 import { Sidebar, TopBar } from "./components/Sidebar";
@@ -282,8 +284,8 @@ export default function App() {
     }
   };
 
-  const isFiltersCatalog = currentView === 'catalog';
-  const hideSidebar = currentView !== 'catalog';
+  const isFiltersCatalog = currentView === 'catalog' && !FILTERS_BOTTOM_BAR;
+  const hideSidebar = currentView !== 'catalog' || FILTERS_BOTTOM_BAR;
 
   return (
     <div className="h-screen flex bg-background text-foreground overflow-hidden">
@@ -327,6 +329,9 @@ export default function App() {
         <main className="flex-1 overflow-y-auto">
           {renderView()}
         </main>
+        {currentView === 'catalog' && FILTERS_BOTTOM_BAR && (
+          <CatalogFilterBar filters={catalogFilters} onChange={setCatalogFilters} scopeLines={scopeLines} />
+        )}
       </div>
     </div>
   );

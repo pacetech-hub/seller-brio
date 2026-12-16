@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import { FILTERS_BOTTOM_BAR } from "../lib/filterLayout";
 import { createPortal } from "react-dom";
 import {
   LayoutDashboard, Package2, ShoppingBag, ShoppingBasket, Clock,
@@ -291,8 +292,8 @@ export function TopBar({ title, subtitle, profile, currentView, notifications = 
 
   return (
     <header className="h-14 border-b border-border bg-background/80 backdrop-blur flex items-center px-6 gap-3 flex-shrink-0">
-      <div className={`flex-1 min-w-0 flex items-center gap-3 ${currentView === 'catalog' ? 'pl-11 lg:pl-0' : ''}`}>
-        {currentView !== 'catalog' && (
+      <div className={`flex-1 min-w-0 flex items-center gap-3 ${currentView === 'catalog' && !FILTERS_BOTTOM_BAR ? 'pl-11 lg:pl-0' : ''}`}>
+        {(currentView !== 'catalog' || FILTERS_BOTTOM_BAR) && (
           <div className="flex items-center pr-3 mr-1 border-r border-border h-8 flex-shrink-0">
             <img src={brandLogo} alt="Beira Rio" className="h-6 w-auto object-contain" />
           </div>
