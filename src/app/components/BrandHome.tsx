@@ -11,7 +11,7 @@ interface BrandHomeProps {
   brandId: string;
   cartCount: number;
   onSelectBrand: (brandId: string) => void;
-  onEnter: (view: View, opts?: { category?: string; search?: string; product?: boolean }) => void;
+  onEnter: (view: View, opts?: { category?: string; search?: string; product?: boolean; direct?: boolean }) => void;
   onLogout: () => void;
 }
 
@@ -214,7 +214,7 @@ export function BrandHome({ profile, brandId, cartCount, onSelectBrand, onEnter,
               {menuByProfile[profile].map((item) => (
                 <button
                   key={item.label}
-                  onClick={() => onEnter(item.view)}
+                  onClick={() => onEnter(item.view, item.view === "catalog" ? { direct: true } : undefined)}
                   className="w-full text-left px-3 py-2.5 rounded-lg text-foreground hover:bg-secondary/60"
                   style={{ fontSize: "0.9rem", fontWeight: 500 }}
                 >

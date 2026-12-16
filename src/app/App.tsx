@@ -82,10 +82,10 @@ export default function App() {
     }
   };
 
-  const enterFromBrandHome = (view: View, opts?: { category?: string; search?: string; product?: boolean }) => {
+  const enterFromBrandHome = (view: View, opts?: { category?: string; search?: string; product?: boolean; direct?: boolean }) => {
     setCatalogFilters({ ...defaultFilters, category: opts?.category ?? 'Todos', search: opts?.search ?? '' });
-    // Representante sempre cai na lista de clientes; só vai direto ao catálogo ao clicar num produto.
-    setCurrentView(view === 'catalog' && profile === 'rep' && !opts?.product ? 'clients' : view);
+    // Representante cai na lista de clientes; vai direto ao catálogo ao clicar num produto ou no item "Catálogo" do menu.
+    setCurrentView(view === 'catalog' && profile === 'rep' && !opts?.product && !opts?.direct ? 'clients' : view);
     setBrandHome(false);
   };
 
