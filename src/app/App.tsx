@@ -75,8 +75,11 @@ export default function App() {
   const chooseBrand = (id: string) => {
     setSelectedBrand(id);
     setCatalogFilters(defaultFilters);
-    // "Todas" abre a estrutura principal como ela é hoje, nas cores da Beira Rio.
-    if (id === ALL_BRANDS) setBrandHome(false);
+    // "Todas" abre a estrutura principal nas cores da Beira Rio, direto no catálogo (sem passar pela lista de clientes).
+    if (id === ALL_BRANDS) {
+      setCurrentView('catalog');
+      setBrandHome(false);
+    }
   };
 
   const enterFromBrandHome = (view: View, opts?: { category?: string; search?: string; product?: boolean }) => {
