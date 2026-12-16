@@ -1,5 +1,6 @@
 import { createRoot } from "react-dom/client";
 import App from "./app/App.tsx";
+import { PriceVisibilityProvider } from "./app/lib/priceVisibility.tsx";
 import { DeviceFrame } from "./app/components/DeviceFrame.tsx";
 import "./styles/index.css";
 
@@ -9,4 +10,4 @@ const isTopWindow = window.self === window.top;
 const wantsFrame = new URLSearchParams(window.location.search).get("frame") !== "0";
 const showFrame = isTopWindow && wantsFrame && window.innerWidth > 1100;
 
-createRoot(document.getElementById("root")!).render(showFrame ? <DeviceFrame /> : <App />);
+createRoot(document.getElementById("root")!).render(showFrame ? <DeviceFrame /> : <PriceVisibilityProvider><App /></PriceVisibilityProvider>);

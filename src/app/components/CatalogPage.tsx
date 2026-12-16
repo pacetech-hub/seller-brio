@@ -5,7 +5,8 @@ import {
   X, Package2, Zap, Check, Plus, Store, UserCheck, ScanSearch, Loader2,
   MoreHorizontal, ShoppingBag, Sparkles, TrendingUp, TrendingDown, Leaf, ShieldCheck, Recycle,
 } from "lucide-react";
-import { products, Product, formatCurrency, Client } from "../data/mockData";
+import { products, Product, Client } from "../data/mockData";
+import { PriceToggle, usePrice } from "../lib/priceVisibility";
 import { ImageSearchDialog } from "./ImageSearchDialog";
 import { defaultFilters } from "./LojistaFiltersSidebar";
 import { matchAttrs as matchAttrsFn, getAttr, type AttrKey } from "../data/filterAttributes";
@@ -75,6 +76,7 @@ function StarRating({ rating }: { rating: number }) {
 function GradeCompact({ product, onAdd, onClose }: {
   product: Product; onAdd: (qtys: Record<string, number>) => void; onClose?: () => void;
 }) {
+  const { fmt } = usePrice();
   const sizes = Object.keys(product.grades);
   const [qtys, setQtys] = useState<Record<string, number>>(
     Object.fromEntries(sizes.map(s => [s, 0]))
@@ -120,7 +122,7 @@ function GradeCompact({ product, onAdd, onClose }: {
         <span className="text-muted-foreground" style={{ fontSize: '0.7rem' }}>
           {total} {total === 1 ? 'par' : 'pares'}
         </span>
-        <span className="text-foreground mono" style={{ fontSize: '0.85rem', fontWeight: 700 }}>{formatCurrency(subtotal)}</span>
+        <span className="text-foreground mono" style={{ fontSize: '0.85rem', fontWeight: 700 }}>{fmt(subtotal)}</span>
       </div>
       <button
         onClick={() => onAdd(qtys)}
@@ -137,6 +139,7 @@ function GradeCompact({ product, onAdd, onClose }: {
 function GradeInline({ product, onAdd, onClose }: {
   product: Product; onAdd: (qtys: Record<string, number>) => void; onClose?: () => void;
 }) {
+  const { fmt } = usePrice();
   const sizes = Object.keys(product.grades);
   const [qtys, setQtys] = useState<Record<string, number>>(
     Object.fromEntries(sizes.map(s => [s, 0]))
@@ -201,7 +204,7 @@ function GradeInline({ product, onAdd, onClose }: {
 
       <div className="flex items-center justify-end gap-3 mt-2 mb-1">
         <span className="text-muted-foreground" style={{ fontSize: '0.7rem' }}>
-          {total} {total === 1 ? 'par' : 'pares'} · <span className="text-foreground mono" style={{ fontSize: '0.85rem', fontWeight: 700 }}>{formatCurrency(subtotal)}</span>
+          {total} {total === 1 ? 'par' : 'pares'} · <span className="text-foreground mono" style={{ fontSize: '0.85rem', fontWeight: 700 }}>{fmt(subtotal)}</span>
         </span>
         <button
           onClick={() => onAdd(qtys)}
@@ -227,6 +230,7 @@ function ProductCard({ product, onOrder, onQuickBuy, onOpenDetail, onToggleFav, 
   onAddGrade: (qtys: Record<string, number>) => void;
   onCloseGrade: () => void;
 }) {
+  const { fmt } = usePrice();
   const [imgError, setImgError] = useState(false);
 
   const availColor = {
@@ -265,8 +269,8 @@ function ProductCard({ product, onOrder, onQuickBuy, onOpenDetail, onToggleFav, 
           </div>
           <div className="text-right flex-shrink-0 space-y-2">
             <div>
-              <p className="text-foreground mono" style={{ fontSize: '1.1rem', fontWeight: 700, letterSpacing: '-0.01em' }}>{formatCurrency(product.price)}</p>
-              <p className="text-muted-foreground line-through" style={{ fontSize: '0.75rem' }}>{formatCurrency(product.priceRetail)}</p>
+              <p className="text-foreground mono" style={{ fontSize: '1.1rem', fontWeight: 700, letterSpacing: '-0.01em' }}>{fmt(product.price)}</p>
+              <p className="text-muted-foreground line-through" style={{ fontSize: '0.75rem' }}>{fmt(product.priceRetail)}</p>
               <p className="text-primary" style={{ fontSize: '0.65rem', fontWeight: 600 }}>+ IVA</p>
             </div>
             <div className="flex items-center gap-2">
@@ -329,8 +333,8 @@ function ProductCard({ product, onOrder, onQuickBuy, onOpenDetail, onToggleFav, 
 
         <div className="flex items-center justify-between mt-3 pt-3 pr-12 border-t border-border">
           <div>
-            <p className="text-foreground mono" style={{ fontSize: '1rem', fontWeight: 700 }}>{formatCurrency(product.price)}</p>
-            <p className="text-muted-foreground line-through" style={{ fontSize: '0.72rem' }}>{formatCurrency(product.priceRetail)}</p>
+            <p className="text-foreground mono" style={{ fontSize: '1rem', fontWeight: 700 }}>{fmt(product.price)}</p>
+            <p className="text-muted-foreground line-through" style={{ fontSize: '0.72rem' }}>{fmt(product.priceRetail)}</p>
             <p className="text-primary" style={{ fontSize: '0.62rem', fontWeight: 600 }}>+ IVA</p>
           </div>
           <div className="flex items-center gap-1.5">
@@ -391,6 +395,7 @@ function ProductDetailModal({ product, scoped, favoriteIds, onClose, onAddGrade,
   onAddGrade: (p: Product, qtys: Record<string, number>) => void;
   onToggleFav: (p: Product) => void;
 }) {
+  const { fmt } = usePrice();
   const [cur, setCur] = useState(product);
   const [tab, setTab] = useState<'cores' | 'angulos'>('cores');
   const [thumb, setThumb] = useState(0);
@@ -441,6 +446,7 @@ function ProductDetailModal({ product, scoped, favoriteIds, onClose, onAddGrade,
         <div className="flex items-center justify-between px-5 py-3 border-b border-border">
           <p className="text-muted-foreground" style={{ fontSize: '0.72rem', fontWeight: 500, letterSpacing: '0.06em', textTransform: 'uppercase' }}>{cur.line} · {cur.reference}</p>
           <div className="flex items-center gap-1">
+            <PriceToggle className="w-7 h-7 mr-1" />
             <button onClick={() => setListOpen(true)} className="text-muted-foreground hover:text-foreground p-1" aria-label="Produtos relacionados"><MoreHorizontal className="w-4 h-4" /></button>
             <button onClick={onClose} className="text-muted-foreground hover:text-foreground p-1" aria-label="Fechar"><X className="w-4 h-4" /></button>
           </div>
@@ -509,12 +515,12 @@ function ProductDetailModal({ product, scoped, favoriteIds, onClose, onAddGrade,
               <div className="flex items-end justify-between mt-3">
                 <div>
                   <p className="text-muted-foreground" style={{ fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Preço</p>
-                  <p className="text-foreground mono" style={{ fontSize: '1.4rem', fontWeight: 700, letterSpacing: '-0.02em' }}>{formatCurrency(cur.price)}</p>
+                  <p className="text-foreground mono" style={{ fontSize: '1.4rem', fontWeight: 700, letterSpacing: '-0.02em' }}>{fmt(cur.price)}</p>
                   <p className="text-primary" style={{ fontSize: '0.62rem', fontWeight: 600 }}>+ IVA</p>
                 </div>
                 <div className="text-right">
                   <p className="text-muted-foreground" style={{ fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Preço PDV</p>
-                  <p className="text-muted-foreground mono" style={{ fontSize: '1.1rem', fontWeight: 600 }}>{formatCurrency(cur.priceRetail)}</p>
+                  <p className="text-muted-foreground mono" style={{ fontSize: '1.1rem', fontWeight: 600 }}>{fmt(cur.priceRetail)}</p>
                 </div>
               </div>
             </div>
@@ -649,7 +655,7 @@ function ProductDetailModal({ product, scoped, favoriteIds, onClose, onAddGrade,
                           <button aria-label="Grade" className="hover:text-primary" onClick={() => setGradeFor(gradeFor?.id === p.id ? null : p)}><ShoppingBag className="w-4 h-4" /></button>
                           <button aria-label="Favoritar" className={favoriteIds.has(p.id) ? 'text-red-400' : 'hover:text-red-400'} onClick={() => onToggleFav(p)}><Heart className={`w-4 h-4 ${favoriteIds.has(p.id) ? 'fill-red-400' : ''}`} /></button>
                         </div>
-                        <span className="text-foreground mono" style={{ fontSize: '0.9rem', fontWeight: 700 }}>{formatCurrency(p.price)}</span>
+                        <span className="text-foreground mono" style={{ fontSize: '0.9rem', fontWeight: 700 }}>{fmt(p.price)}</span>
                       </div>
                     </div>
                     <p className="text-foreground mt-3" style={{ fontSize: '0.78rem' }}>{p.name}</p>
@@ -903,6 +909,8 @@ export function CatalogPage({ scopeLines, onNavigate, externalFilters, onExterna
             )}
           </button>
         )}
+
+        <PriceToggle className="w-10 h-10" />
 
         <select
           value={sortBy}
