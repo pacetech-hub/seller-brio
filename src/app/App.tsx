@@ -84,8 +84,8 @@ export default function App() {
 
   const enterFromBrandHome = (view: View, opts?: { category?: string; search?: string; product?: boolean; direct?: boolean }) => {
     setCatalogFilters({ ...defaultFilters, category: opts?.category ?? 'Todos', search: opts?.search ?? '' });
-    // Representante cai na lista de clientes; vai direto ao catálogo ao clicar num produto ou no item "Catálogo" do menu.
-    setCurrentView(view === 'catalog' && profile === 'rep' && !opts?.product && !opts?.direct ? 'clients' : view);
+    // Da tela de marcas todo perfil (inclusive o rep) entra direto na tela pedida, sem passar pela lista de clientes.
+    setCurrentView(view);
     setBrandHome(false);
   };
 
