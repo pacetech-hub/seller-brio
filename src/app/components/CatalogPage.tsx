@@ -3,7 +3,7 @@ import { toast } from "sonner";
 import {
   Search, Filter, Grid3X3, List, Heart, Star, ShoppingCart,
   X, Package2, Zap, Check, Plus, Store, UserCheck, ScanSearch, Loader2,
-  MoreHorizontal, ShoppingBag, Sparkles, TrendingUp, TrendingDown, Leaf, ShieldCheck, Recycle,
+  MoreHorizontal, ShoppingBag, ChevronDown, Minus, Sparkles, TrendingUp, TrendingDown, Leaf, ShieldCheck, Recycle,
 } from "lucide-react";
 import { products, Product, Client } from "../data/mockData";
 import { PriceToggle, usePrice } from "../lib/priceVisibility";
@@ -73,60 +73,95 @@ function StarRating({ rating }: { rating: number }) {
   );
 }
 
+/** Grades de compra programada: cada grade traz a distribuição de pares por numeração. */
+const GRADES = [
+  { id: '1', sizes: { '34': 1, '35': 2, '36': 3, '37': 3, '38': 2, '39': 1 } },
+  { id: '2', sizes: { '33': 1, '34': 2, '35': 3, '36': 3, '37': 2, '38': 1 } },
+  { id: '8', sizes: { '35': 1, '36': 2, '37': 3, '38': 3, '39': 2, '40': 1 } },
+  { id: '13', sizes: { '34': 1, '35': 3, '36': 4, '37': 3, '38': 1 } },
+  { id: '99', sizes: { '33': 1, '34': 1, '35': 2, '36': 2, '37': 2, '38': 2, '39': 1, '40': 1 } },
+];
+const gradeLabel = (g: typeof GRADES[number]) => {
+  const k = Object.keys(g.sizes);
+  return `Grade ${g.id} ( ${k[0]} - ${k[k.length - 1]} )`;
+};
+
+function useGrade() {
+  const [gradeId, setGradeId] = useState(GRADES[0].id);
+  const [mult, setMult] = useState(1);
+  const grade = GRADES.find(g => g.id === gradeId) ?? GRADES[0];
+  const qtys: Record<string, number> = Object.fromEntries(Object.entries(grade.sizes).map(([sz, q]) => [sz, q * mult]));
+  const pairs = Object.values(qtys).reduce((a, b) => a + b, 0);
+  return { grade, gradeId, setGradeId, mult, setMult, qtys, pairs };
+}
+
+function GradeSelector({ g }: { g: ReturnType<typeof useGrade> }) {
+  const perGrade = Object.values(g.grade.sizes).reduce((a, b) => a + b, 0);
+  return (
+    <div className="space-y-2.5">
+      <p className="text-muted-foreground" style={{ fontSize: '0.78rem' }}>
+        <span className="text-foreground">Grade:</span> Compra Programada
+      </p>
+      <div className="relative">
+        <select
+          value={g.gradeId}
+          onChange={e => g.setGradeId(e.target.value)}
+          className="w-full appearance-none px-3 py-2.5 pr-9 rounded-lg border border-border bg-card text-foreground outline-none focus:border-primary cursor-pointer"
+          style={{ fontSize: '0.85rem' }}
+        >
+          <optgroup label="Compra programada">
+            {GRADES.map(x => <option key={x.id} value={x.id}>{gradeLabel(x)}</option>)}
+          </optgroup>
+        </select>
+        <ChevronDown className="w-4 h-4 text-muted-foreground absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+      </div>
+      <div className="flex items-center justify-between rounded-lg border border-border bg-card">
+        <button type="button" aria-label="Diminuir grades" onClick={() => g.setMult(Math.max(0, g.mult - 1))} className="px-3 py-2.5 text-muted-foreground hover:text-foreground">
+          <Minus className="w-4 h-4" />
+        </button>
+        <span className="text-foreground" style={{ fontSize: '0.85rem' }}>{g.pairs} pares</span>
+        <button type="button" aria-label="Aumentar grades" onClick={() => g.setMult(g.mult + 1)} className="px-3 py-2.5 text-muted-foreground hover:text-foreground">
+          <Plus className="w-4 h-4" />
+        </button>
+      </div>
+      <div className="flex flex-wrap gap-2">
+        {Object.entries(g.qtys).map(([sz, q]) => (
+          <div key={sz} className="flex flex-col items-center gap-1" style={{ minWidth: 40 }}>
+            <span className="text-muted-foreground" style={{ fontSize: '0.72rem', fontWeight: 600 }}>{sz}</span>
+            <span className="w-10 h-9 rounded-md border border-border bg-secondary/30 text-muted-foreground flex items-center justify-center" style={{ fontSize: '0.8rem' }}>{q}</span>
+          </div>
+        ))}
+      </div>
+      <p className="text-muted-foreground" style={{ fontSize: '0.68rem' }}>{perGrade} pares por grade</p>
+    </div>
+  );
+}
+
 function GradeCompact({ product, onAdd, onClose }: {
   product: Product; onAdd: (qtys: Record<string, number>) => void; onClose?: () => void;
 }) {
   const { fmt } = usePrice();
-  const sizes = Object.keys(product.grades);
-  const [qtys, setQtys] = useState<Record<string, number>>(
-    Object.fromEntries(sizes.map(s => [s, 0]))
-  );
-  const total = Object.values(qtys).reduce((a, b) => a + b, 0);
-  const subtotal = total * product.price;
-  const set = (s: string, v: number) => setQtys(q => ({ ...q, [s]: Math.max(0, v) }));
-
+  const g = useGrade();
+  const subtotal = g.pairs * product.price;
   return (
-    <div className="px-3 pb-3 pt-2 border-t border-border bg-secondary/30">
-      <div className="flex items-center justify-between mb-2">
-        <p className="text-foreground" style={{ fontSize: '0.72rem', fontWeight: 600, letterSpacing: '0.04em', textTransform: 'uppercase' }}>
-          Grade
-        </p>
-        {onClose && (
-          <button onClick={onClose} className="text-muted-foreground hover:text-foreground p-0.5">
+    <div className="px-3 pb-3 pt-3 border-t border-border bg-secondary/30" onClick={e => e.stopPropagation()}>
+      {onClose && (
+        <div className="flex justify-end -mt-1 mb-1">
+          <button onClick={onClose} aria-label="Fechar grade" className="text-muted-foreground hover:text-foreground p-0.5">
             <X className="w-3.5 h-3.5" />
           </button>
-        )}
-      </div>
-      <div className="space-y-1">
-        {sizes.map(s => (
-          <div key={s} className="flex items-center justify-between bg-white/50 rounded-md px-2 py-1">
-            <div className="flex items-center gap-2">
-              <span className="text-foreground" style={{ fontSize: '0.78rem', fontWeight: 600 }}>Nº {s}</span>
-              <span className="text-emerald-600" style={{ fontSize: '0.65rem' }}>{product.grades[s]} disp.</span>
-            </div>
-            <div className="flex items-center gap-1">
-              <button onClick={() => set(s, qtys[s] - 1)} className="w-5 h-5 rounded bg-secondary text-foreground hover:bg-secondary/70 flex items-center justify-center" style={{ fontSize: '0.7rem', lineHeight: 1 }}>−</button>
-              <input
-                type="number"
-                value={qtys[s]}
-                onChange={e => set(s, Number(e.target.value) || 0)}
-                className="w-8 text-center bg-transparent text-foreground outline-none"
-                style={{ fontSize: '0.72rem', fontWeight: 600 }}
-              />
-              <button onClick={() => set(s, qtys[s] + 1)} className="w-5 h-5 rounded bg-secondary text-foreground hover:bg-secondary/70 flex items-center justify-center" style={{ fontSize: '0.7rem', lineHeight: 1 }}>+</button>
-            </div>
-          </div>
-        ))}
-      </div>
-      <div className="flex items-center justify-between mt-2 mb-2">
+        </div>
+      )}
+      <GradeSelector g={g} />
+      <div className="flex items-center justify-between mt-3 mb-2">
         <span className="text-muted-foreground" style={{ fontSize: '0.7rem' }}>
-          {total} {total === 1 ? 'par' : 'pares'}
+          {g.pairs} {g.pairs === 1 ? 'par' : 'pares'}
         </span>
         <span className="text-foreground mono" style={{ fontSize: '0.85rem', fontWeight: 700 }}>{fmt(subtotal)}</span>
       </div>
       <button
-        onClick={() => onAdd(qtys)}
-        disabled={total === 0}
+        onClick={() => onAdd(g.qtys)}
+        disabled={g.pairs === 0}
         className="w-full px-3 py-2 rounded-md bg-primary text-primary-foreground hover:bg-primary/90 transition-colors disabled:opacity-40 flex items-center justify-center gap-1.5"
         style={{ fontSize: '0.78rem', fontWeight: 600 }}
       >
@@ -136,87 +171,11 @@ function GradeCompact({ product, onAdd, onClose }: {
   );
 }
 
+/** Mesmo seletor, para uso em listas (painel de produtos do detalhe). */
 function GradeInline({ product, onAdd, onClose }: {
   product: Product; onAdd: (qtys: Record<string, number>) => void; onClose?: () => void;
 }) {
-  const { fmt } = usePrice();
-  const sizes = Object.keys(product.grades);
-  const [qtys, setQtys] = useState<Record<string, number>>(
-    Object.fromEntries(sizes.map(s => [s, 0]))
-  );
-  const total = Object.values(qtys).reduce((a, b) => a + b, 0);
-  const subtotal = total * product.price;
-  const set = (s: string, v: number) => setQtys(q => ({ ...q, [s]: Math.max(0, v) }));
-
-  const colCount = sizes.length;
-  const gridTemplate = `90px repeat(${colCount}, minmax(0, 1fr)) 60px`;
-
-  return (
-    <div className="px-3 pb-3 pt-2 border-t border-border bg-secondary/30">
-      <div className="flex items-center justify-between mb-2">
-        <p className="text-foreground" style={{ fontSize: '0.72rem', fontWeight: 600, letterSpacing: '0.04em', textTransform: 'uppercase' }}>
-          Grade
-        </p>
-        {onClose && (
-          <button onClick={onClose} className="text-muted-foreground hover:text-foreground p-0.5">
-            <X className="w-3.5 h-3.5" />
-          </button>
-        )}
-      </div>
-
-      <div className="bg-white border border-border rounded-lg overflow-hidden">
-        <div className="grid items-center bg-secondary/60 border-b border-border" style={{ gridTemplateColumns: gridTemplate }}>
-          <div className="px-2 py-1.5 text-muted-foreground" style={{ fontSize: '0.62rem', fontWeight: 600, letterSpacing: '0.05em', textTransform: 'uppercase' }}>Numeração</div>
-          {sizes.map(s => (
-            <div key={s} className="px-1 py-1.5 text-center text-foreground" style={{ fontSize: '0.72rem', fontWeight: 600 }}>Nº {s}</div>
-          ))}
-          <div className="px-1 py-1.5 text-center text-muted-foreground" style={{ fontSize: '0.62rem', fontWeight: 600, letterSpacing: '0.05em', textTransform: 'uppercase' }}>Total</div>
-        </div>
-
-        <div className="grid items-center border-b border-border" style={{ gridTemplateColumns: gridTemplate }}>
-          <div className="px-2 py-1.5 text-muted-foreground" style={{ fontSize: '0.62rem', fontWeight: 600, letterSpacing: '0.05em', textTransform: 'uppercase' }}>Estoque</div>
-          {sizes.map(s => (
-            <div key={s} className="px-1 py-1.5 text-center text-emerald-600" style={{ fontSize: '0.72rem', fontWeight: 600 }}>{product.grades[s]}</div>
-          ))}
-          <div className="px-1 py-1.5 text-center text-muted-foreground" style={{ fontSize: '0.7rem' }}>
-            {Object.values(product.grades).reduce((a, b) => a + b, 0)}
-          </div>
-        </div>
-
-        <div className="grid items-center" style={{ gridTemplateColumns: gridTemplate }}>
-          <div className="px-2 py-1.5 text-muted-foreground" style={{ fontSize: '0.62rem', fontWeight: 600, letterSpacing: '0.05em', textTransform: 'uppercase' }}>Quantidade</div>
-          {sizes.map(s => (
-            <div key={s} className="px-1 py-1.5 flex items-center justify-center gap-0.5">
-              <button onClick={() => set(s, qtys[s] - 1)} className="w-4 h-4 rounded bg-secondary text-foreground hover:bg-secondary/70 flex items-center justify-center" style={{ fontSize: '0.7rem', lineHeight: 1 }}>−</button>
-              <input
-                type="number"
-                value={qtys[s]}
-                onChange={e => set(s, Number(e.target.value) || 0)}
-                className="w-8 text-center bg-transparent text-foreground outline-none"
-                style={{ fontSize: '0.72rem', fontWeight: 600 }}
-              />
-              <button onClick={() => set(s, qtys[s] + 1)} className="w-4 h-4 rounded bg-secondary text-foreground hover:bg-secondary/70 flex items-center justify-center" style={{ fontSize: '0.7rem', lineHeight: 1 }}>+</button>
-            </div>
-          ))}
-          <div className="px-1 py-1.5 text-center text-foreground mono" style={{ fontSize: '0.78rem', fontWeight: 700 }}>{total}</div>
-        </div>
-      </div>
-
-      <div className="flex items-center justify-end gap-3 mt-2 mb-1">
-        <span className="text-muted-foreground" style={{ fontSize: '0.7rem' }}>
-          {total} {total === 1 ? 'par' : 'pares'} · <span className="text-foreground mono" style={{ fontSize: '0.85rem', fontWeight: 700 }}>{fmt(subtotal)}</span>
-        </span>
-        <button
-          onClick={() => onAdd(qtys)}
-          disabled={total === 0}
-          className="px-4 py-2 rounded-md bg-primary text-primary-foreground hover:bg-primary/90 transition-colors disabled:opacity-40 flex items-center gap-1.5"
-          style={{ fontSize: '0.78rem', fontWeight: 600 }}
-        >
-          <ShoppingCart className="w-3.5 h-3.5" /> Adicionar
-        </button>
-      </div>
-    </div>
-  );
+  return <GradeCompact product={product} onAdd={onAdd} onClose={onClose} />;
 }
 
 function ProductCard({ product, onOrder, onQuickBuy, onOpenDetail, onToggleFav, viewMode, gradeOpen, onAddGrade, onCloseGrade }: {
@@ -400,12 +359,12 @@ function ProductDetailModal({ product, scoped, favoriteIds, onClose, onAddGrade,
   const [tab, setTab] = useState<'cores' | 'angulos'>('cores');
   const [thumb, setThumb] = useState(0);
   const [moreInfo, setMoreInfo] = useState(false);
-  const [gradeOpen, setGradeOpen] = useState(false);
+  const grade = useGrade();
   const [listOpen, setListOpen] = useState(false);
   const [listSearch, setListSearch] = useState('');
   const [gradeFor, setGradeFor] = useState<Product | null>(null);
 
-  const goTo = (p: Product) => { setCur(p); setThumb(0); setTab('cores'); setMoreInfo(false); setGradeOpen(false); setListOpen(false); setGradeFor(null); };
+  const goTo = (p: Product) => { setCur(p); setThumb(0); setTab('cores'); setMoreInfo(false); setListOpen(false); setGradeFor(null); };
   const baseImages = cur.images?.length ? cur.images : [cur.image];
   // Sem outras cores/ângulos cadastrados, repete a imagem para preencher a coluna.
   const thumbs: { img: string; label: string }[] = tab === 'cores'
@@ -504,10 +463,13 @@ function ProductDetailModal({ product, scoped, favoriteIds, onClose, onAddGrade,
                 <span className="text-muted-foreground" style={{ fontSize: '0.75rem' }}>{cur.soldUnits.toLocaleString('pt-BR')} vendidos</span>
               </div>
               <p className="text-foreground mt-3" style={{ fontSize: '0.85rem', lineHeight: 1.6 }}>{cur.description}</p>
+              <div className="mt-4">
+                <GradeSelector g={grade} />
+              </div>
             </div>
             <div className="hidden md:block w-px bg-border" />
             <div>
-              <button onClick={() => setGradeOpen(v => !v)} disabled={cur.availability === 'esgotado'}
+              <button onClick={() => onAddGrade(cur, grade.qtys)} disabled={cur.availability === 'esgotado' || grade.pairs === 0}
                 className="w-full flex items-center justify-center gap-2 py-2.5 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors disabled:opacity-40"
                 style={{ fontSize: '0.85rem', fontWeight: 700 }}>
                 <Plus className="w-4 h-4" /> ADICIONAR
@@ -620,11 +582,6 @@ function ProductDetailModal({ product, scoped, favoriteIds, onClose, onAddGrade,
           </div>
         </div>
 
-        {gradeOpen && (
-          <div className="border-t border-border max-h-[45%] overflow-y-auto">
-            <GradeInline key={cur.id} product={cur} onAdd={(q) => onAddGrade(cur, q)} />
-          </div>
-        )}
 
         {/* Painel Produtos (n) */}
         {listOpen && (
