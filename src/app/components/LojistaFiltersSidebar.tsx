@@ -66,7 +66,7 @@ interface Props {
 }
 
 export function LojistaFiltersSidebar({ filters, onChange, onLogout, profile = 'lojista', selectedClient, scopeLines }: Props) {
-  const [collapsed, setCollapsed] = useState(false);
+  const [collapsedDesktop, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [openSections, setOpenSections] = useState<Set<string>>(new Set());
 
@@ -123,14 +123,17 @@ export function LojistaFiltersSidebar({ filters, onChange, onLogout, profile = '
     Object.values(filters.attrs).reduce((n, a) => n + a.length, 0) +
     (filters.priceRange[0] !== priceMin || filters.priceRange[1] !== priceMax ? 1 : 0);
 
-  const Content = () => (
+  const Content = ({ drawer = false }: { drawer?: boolean }) => {
+    // No menu móvel não há modo recolhido nem botão de recolher (o X de fechar já ocupa o canto).
+    const collapsed = collapsedDesktop && !drawer;
+    return (
     <div className="flex flex-col h-full">
       {/* Logo */}
       <div className={`flex items-center border-b border-sidebar-border px-4 h-14 ${collapsed ? 'justify-center' : 'gap-3'}`}>
         <div className={`flex items-center justify-center flex-shrink-0 ${collapsed ? 'w-7 h-7' : 'h-8'}`}>
           <img src={brandLogo} alt="Beira Rio" className={collapsed ? 'h-6 w-auto object-contain' : 'h-7 w-auto object-contain'} />
         </div>
-        {!collapsed && (
+        {!collapsed && !drawer && (
           <button onClick={() => setCollapsed(true)} className="ml-auto text-muted-foreground hover:text-foreground p-1 rounded">
             <ChevronLeft className="w-4 h-4" />
           </button>
@@ -315,6 +318,7 @@ export function LojistaFiltersSidebar({ filters, onChange, onLogout, profile = '
       </div>
     </div>
   );
+  };
 
   return (
     <>
@@ -332,12 +336,12 @@ export function LojistaFiltersSidebar({ filters, onChange, onLogout, profile = '
             <button onClick={() => setMobileOpen(false)} className="absolute top-3 right-3 text-muted-foreground hover:text-foreground p-1">
               <X className="w-4 h-4" />
             </button>
-            <Content />
+            <Content drawer />
           </div>
         </div>
       )}
 
-      <aside className={`hidden lg:flex flex-col h-full bg-sidebar border-r border-sidebar-border transition-all duration-200 flex-shrink-0 ${collapsed ? 'w-[52px]' : 'w-[280px]'}`}>
+      <aside className={`hidden lg:flex flex-col h-full bg-sidebar border-r border-sidebar-border transition-all duration-200 flex-shrink-0 ${collapsedDesktop ? 'w-[52px]' : 'w-[280px]'}`}>
         <Content />
       </aside>
     </>
